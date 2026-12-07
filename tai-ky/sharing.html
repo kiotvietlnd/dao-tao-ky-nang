@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác định mức độ sẵn sàng chi trả & chốt deal bằng giá trị</title>
+    
+    <!-- Fonts: Inter is primary -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#1e3a8a',
+                            orange: '#f97316',
+                            sky: '#e0f2fe',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif !important; }
+
+        /* 5D Animated Gradient Background */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #e0f2fe, #bae6fd, #fed7aa, #ffedd5, #e0e7ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Orbs for 5D Depth */
+        .orb-1 {
+            position: absolute; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(249,115,22,0.15) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(60px); animation: float 12s ease-in-out infinite; z-index: 0;
+        }
+        .orb-2 {
+            position: absolute; bottom: -20%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(30,58,138,0.1) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(80px); animation: float 15s ease-in-out infinite reverse; z-index: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        /* Glassmorphism Slide Content */
+        .slide-content {
+            width: 1280px;
+            height: 720px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 1.5rem;
+            box-shadow: 0 30px 60px -12px rgba(30, 58, 138, 0.15), 0 0 40px rgba(255,255,255,0.5) inset;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 60px;
+        }
+
+        .title-slide-content {
+            background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4);
+            color: white;
+            padding: 60px;
+        }
+
+        .logo-container {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            z-index: 50;
+        }
+        .logo-img { height: 40px; width: auto; transition: all 0.3s ease; }
+        .logo-invert { filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+    </style>
+</head>
+<body>
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react">
+        const { motion, AnimatePresence } = window.Motion;
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const spanRef = React.useRef(null);
+            React.useEffect(() => {
+                if (spanRef.current) {
+                    spanRef.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+                    lucide.createIcons({ root: spanRef.current, attrs: { width: size, height: size } });
+                }
+            }, [name, size, className]);
+            return <span ref={spanRef} className="inline-flex items-center justify-center shrink-0" />;
+        };
+
+        const Logo = ({ isTitle }) => (
+            <div className="logo-container">
+                <img 
+                    src="https://logo.kiotviet.vn/KiotViet-Logo-Horizontal.svg" 
+                    alt="KiotViet Logo" 
+                    className={`logo-img ${isTitle ? 'logo-invert' : ''}`}
+                    referrerPolicy="no-referrer"
+                />
+            </div>
+        );
+
+        const Slide = ({ children, className = "", isTitle = false }) => (
+            <div className={`slide-content ${isTitle ? 'title-slide-content' : ''} ${className}`}>
+                <Logo isTitle={isTitle} />
+                {!isTitle && (
+                    <>
+                        <div className="absolute -top-12 -right-12 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+                        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-900/5 rounded-full blur-3xl pointer-events-none" />
+                    </>
+                )}
+                <div className="relative z-10 flex flex-col h-full w-full">
+                    {children}
+                </div>
+            </div>
+        );
+
+        const SlideTitle = ({ children }) => (
+            <h2 className="text-3xl font-extrabold mb-6 text-brand-blue uppercase border-l-8 border-brand-orange pl-4 tracking-tight shrink-0 whitespace-nowrap">
+                {children}
+            </h2>
+        );
+
+        const Presentation = () => {
+            const [currentSlide, setCurrentSlide] = React.useState(0);
+            
+            const slides = [
+                // Slide 0: Tiêu đề
+                <Slide key="0" isTitle={true}>
+                    <div className="flex flex-col justify-center items-center h-full relative z-10 text-center">
+                        <motion.h1 
+                            initial={{ opacity: 0, y: -50 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="font-black uppercase mb-8 drop-shadow-lg"
+                        >
+                            <span className="text-[40px] leading-tight block mb-4 text-white">Chia sẻ kỹ năng</span>
+                            <span className="text-[54px] leading-tight text-brand-orange block mb-2 whitespace-nowrap">Xác định mức độ sẵn sàng chi trả</span>
+                            <span className="text-[54px] leading-tight block text-brand-orange">& chốt deal bằng giá trị</span>
+                        </motion.h1>
+                        <motion.p 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.3 }}
+                            className="text-[28px] text-blue-100 mb-12 font-medium"
+                        >
+                            Dành cho nhân viên sale Tái Ký
+                        </motion.p>
+                    </div>
+                </Slide>,
+
+                // Slide 1
+                <Slide key="1">
+                    <SlideTitle>Mục tiêu chương trình</SlideTitle>
+                    <div className="grid grid-cols-12 gap-10 flex-grow items-center h-full">
+                        <div className="col-span-7 pr-4 w-full flex flex-col justify-center">
+                            <ul className="space-y-5 text-[21px] text-slate-800 font-medium">
+                                <li className="bg-white/80 p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-center">
+                                    <div className="bg-brand-blue text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">1</div>
+                                    <span className="leading-snug">Đánh giá được khả năng chi&nbsp;trả của khách hàng dựa vào phân tích dữ liệu.</span>
+                                </li>
+                                <li className="bg-white/80 p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-center">
+                                    <div className="bg-brand-blue text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">2</div>
+                                    <span className="leading-snug">Xác thực được khả năng chi&nbsp;trả thực tế của khách hàng và các yếu tố quyết định khả năng tái&nbsp;ký.</span>
+                                </li>
+                                <li className="bg-white/80 p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-center">
+                                    <div className="bg-brand-blue text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">3</div>
+                                    <span className="leading-snug">Giải quyết được vấn đề tác động đến khả năng tái&nbsp;ký.</span>
+                                </li>
+                                <li className="bg-white/80 p-5 rounded-2xl shadow-sm border border-slate-100 flex gap-4 items-center">
+                                    <div className="bg-brand-orange text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">4</div>
+                                    <span className="leading-snug font-bold">Thuyết phục khách hàng tái&nbsp;ký nhanh bằng chứng minh giá trị phù hợp.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="col-span-5 rounded-3xl overflow-hidden shadow-2xl h-[400px] border-4 border-white flex justify-center items-center bg-white">
+                            <img 
+                                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeoDUPGZf1yzmC0fvhki8bYJ1NzbnnGWmfORvOS_jfDQ&s=10" 
+                                alt="Target and Value" 
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 2
+                <Slide key="2">
+                    <SlideTitle>Agenda</SlideTitle>
+                    <div className="flex flex-col flex-grow justify-center w-full gap-6">
+                        <div className="bg-white/90 border border-white rounded-2xl p-8 shadow-lg flex items-center gap-8 transform transition hover:-translate-y-1">
+                            <div>
+                                <h3 className="text-[26px] font-bold text-brand-blue mb-2">Phần 1: Chia sẻ kinh nghiệm thực chiến</h3>
+                                <p className="text-[20px] text-slate-700 leading-relaxed">
+                                    Lắng nghe chia sẻ cách Xác định khả năng chi&nbsp;trả và Chốt deal bằng giá&nbsp;trị qua các tình huống thực tế.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/90 border border-white rounded-2xl p-8 shadow-lg flex items-center gap-8 transform transition hover:-translate-y-1">
+                            <div>
+                                <h3 className="text-[26px] font-bold text-brand-orange mb-2">Phần 2: Đúc kết cá nhân</h3>
+                                <p className="text-[20px] text-slate-700 leading-relaxed">
+                                    Chiêm nghiệm tình huống khách hàng chưa thành công trong quá khứ, nhìn ra nguyên nhân và hành động<br/>cần thay đổi.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/90 border border-white rounded-2xl p-8 shadow-lg flex items-center gap-8 transform transition hover:-translate-y-1">
+                            <div>
+                                <h3 className="text-[26px] font-bold text-green-700 mb-2">Phần 3: Cam kết hành động</h3>
+                                <p className="text-[20px] text-slate-700 leading-relaxed">
+                                    Thiết lập mục tiêu cải thiện & cam kết hành động sau chương trình.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 3
+                <Slide key="3">
+                    <div className="flex-grow flex flex-col justify-center items-center h-full w-full">
+                        <div className="bg-gradient-to-br from-brand-blue to-blue-900 p-12 rounded-[2.5rem] shadow-2xl text-center w-full max-w-5xl border border-blue-400/20 transform transition hover:scale-105">
+                            <h2 className="text-[52px] font-black text-white leading-tight uppercase drop-shadow-lg">
+                                TẠI SAO PHẢI NHẬN ĐỊNH<br/>
+                                <span className="text-brand-orange">TÌNH TRẠNG CỦA KHÁCH HÀNG?</span>
+                            </h2>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 4
+                <Slide key="4">
+                    <h2 className="text-[25px] font-extrabold mb-6 text-brand-blue uppercase border-l-8 border-brand-orange pl-4 tracking-tight shrink-0 pr-32 whitespace-nowrap">
+                        Nhận định tình trạng của khách hàng giúp Sales trả lời 2 câu hỏi
+                    </h2>
+                    <div className="flex flex-col flex-grow h-full justify-between pb-2">
+                        <div className="grid grid-cols-2 gap-8 mb-2 h-full mt-2 items-stretch">
+                            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-blue mb-4 pb-3 border-b-2 border-slate-100 flex items-start gap-3 leading-snug">
+                                    <Icon name="target" className="text-brand-orange shrink-0 mt-0.5" size={28} />
+                                    Khách hàng cần gì để quyết định xuống tiền tái ký?
+                                </h3>
+                                <div className="text-[19px] text-slate-700 mb-4 font-medium leading-relaxed">
+                                    Xác định được yếu tố tác động tới quyết định xuống tiền của khách hàng sẽ giúp sales chốt deal nhanh hơn vì có thể tập trung xử lý đúng trọng tâm, rút ngắn thời gian chăm sóc theo&nbsp;dõi:
+                                </div>
+                                <ul className="space-y-3 text-[19px] text-slate-700 flex-grow flex flex-col justify-start pl-2">
+                                    <li className="flex gap-3 items-start"><span className="text-brand-orange font-bold mt-0.5">•</span> Tính năng phù hợp giúp kinh doanh tốt hơn</li>
+                                    <li className="flex gap-3 items-start"><span className="text-brand-orange font-bold mt-0.5">•</span> Phần mềm ổn định để an tâm sử dụng</li>
+                                    <li className="flex gap-3 items-start"><span className="text-brand-orange font-bold mt-0.5">•</span> Giá trị của phần mềm lớn hơn chi phí bỏ ra</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-blue mb-4 pb-3 border-b-2 border-slate-100 flex items-start gap-3 leading-snug">
+                                    <Icon name="compass" className="text-brand-blue shrink-0 mt-0.5" size={28} />
+                                    Mức độ sẵn sàng chi trả của khách hàng tới đâu?
+                                </h3>
+                                <div className="text-[19px] text-slate-700 mb-4 font-medium leading-relaxed">
+                                    Khách hàng nào cũng có khả năng chi&nbsp;trả. Mặc dù vậy, mức độ sẵn sàng chi&nbsp;trả của khách hàng có sự khác&nbsp;nhau:
+                                </div>
+                                <ul className="space-y-4 text-[19px] text-slate-700 flex-grow flex flex-col justify-start pl-2">
+                                    <li className="flex gap-3 items-start">
+                                        <span className="text-green-600 font-bold mt-1 shrink-0">→</span> 
+                                        <span className="leading-snug">Trường hợp đã khách sẵn sàng chi&nbsp;trả, cần <br/><strong className="text-green-700">chốt deal nhanh nhất có thể</strong></span>
+                                    </li>
+                                    <li className="flex gap-3 items-start">
+                                        <span className="text-brand-orange font-bold mt-1 shrink-0">→</span> 
+                                        <span className="leading-snug">Trường hợp khách chưa sẵn sàng chi&nbsp;trả, cần <br/><strong className="text-brand-orange">khai thác nguyên nhân để đưa hướng giải quyết.</strong> <br/>Ưu tiên nâng mức độ sẵn sàng chi&nbsp;trả của khách bằng cách khiến cho họ thấy được giá trị nhận lại xứng đáng để xuống&nbsp;tiền.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 5
+                <Slide key="5">
+                    <div className="flex-grow flex flex-col justify-center items-center h-full w-full">
+                        <div className="bg-white/90 p-12 rounded-[2.5rem] shadow-2xl text-center w-full max-w-5xl border border-white transform transition hover:scale-105">
+                            <h2 className="text-[44px] font-black text-brand-blue leading-tight drop-shadow-sm">
+                                Cần nắm bắt những dữ liệu gì<br/>
+                                để nhận định được<br/>
+                                <span className="text-brand-orange text-[52px]">tình trạng khách hàng?</span>
+                            </h2>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 6
+                <Slide key="6">
+                    <SlideTitle>Dữ liệu cần phân tích</SlideTitle>
+                    <div className="flex-grow flex flex-col h-full overflow-hidden pb-4">
+                        <div className="h-full rounded-xl shadow-xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+                            <table className="w-full text-left border-collapse h-full table-fixed flex-grow flex flex-col">
+                                <thead className="block w-full">
+                                    <tr className="bg-brand-blue text-white flex w-full">
+                                        <th className="p-3 w-[22%] text-[16px] font-bold border-r border-blue-700">Nhóm dữ liệu</th>
+                                        <th className="p-3 w-[45%] text-[16px] font-bold border-r border-blue-700">Phương pháp phân tích & gợi ý tiếp cận</th>
+                                        <th className="p-3 w-[33%] text-[16px] font-bold">Ý nghĩa</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[14px] text-slate-800 flex flex-col flex-grow w-full">
+                                    <tr className="border-b border-slate-200 flex flex-grow w-full items-stretch">
+                                        <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 w-[22%]">1. CÁC CHỈ SỐ ĐÁNH GIÁ TỔNG QUAN</td>
+                                        <td className="p-3 border-r border-slate-200 w-[45%] leading-snug">
+                                            - Rà soát hệ thống xếp hạng khách hàng (phân loại A, B, C, D) và thang điểm chất lượng (0-100) trên CRM.<br/>
+                                            <span className="italic text-slate-600 block mt-1">VD: Nhận diện Khách hàng nhóm A: Tần suất sử dụng thường xuyên; Tích cực khai thác dịch vụ gia tăng (Kship, K-Finance); Quá trình vận hành ổn định, ít khiếu nại, phàn nàn. Tổng giá trị giao dịch (GMV) có thể thấp nhưng lịch sử tái ký đều đặn.</span>
+                                        </td>
+                                        <td className="p-3 w-[33%] leading-snug">
+                                            - Phản ánh mức độ gắn kết của khách hàng.<br/>
+                                            - Các chỉ số tổng quan ở mức tích cực (như nhóm A) cho thấy cơ hội tái ký hợp đồng rất cao.
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200 flex flex-grow w-full items-stretch">
+                                        <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 w-[22%]">2. TÌNH HÌNH KINH DOANH VÀ TIỀM NĂNG MỞ RỘNG</td>
+                                        <td className="p-3 border-r border-slate-200 w-[45%] leading-snug">
+                                            <strong className="text-slate-900">- Chỉ số GMV:</strong> Xu hướng tăng hoặc đi ngang thể hiện sự ổn định. Nếu giảm, cần đối chiếu thêm vì có thể do khách không nhập liệu.<br/>
+                                            <strong className="text-slate-900">- Dữ liệu BI:</strong> Phân tích các kênh bán hiện tại. Có thể sở hữu nguồn doanh thu chưa ghi nhận trên hệ thống.<br/>
+                                            <strong className="text-slate-900">- Khảo sát thực tế:</strong> Kiểm tra độ sôi động trên Shopee, Fanpage để xác thực tình hình kinh doanh.
+                                        </td>
+                                        <td className="p-3 w-[33%] leading-snug">
+                                            - Khi các tín hiệu phản ánh tình hình kinh doanh tích cực và ổn định, có thể khẳng định khách hàng đang làm ăn có lãi. Mức độ sẵn sàng chi trả cho phần mềm của họ sẽ rất cao.
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200 flex flex-grow w-full items-stretch">
+                                        <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 w-[22%]">3. TRẢI NGHIỆM VÀ THỰC TRẠNG SỬ DỤNG PHẦN MỀM</td>
+                                        <td className="p-3 border-r border-slate-200 w-[45%] leading-snug">
+                                            <strong className="text-slate-900">- Lịch sử hỗ trợ:</strong> Rà soát tần suất gặp lỗi, số lượng ticket, mức độ nghiêm trọng và tiến độ xử lý triệt để.<br/>
+                                            <strong className="text-slate-900">- Mức độ sử dụng tính năng:</strong> Đánh giá các tính năng được dùng nhiều nhất/ít nhất. Xác định tính năng cốt lõi khách chưa tận dụng.
+                                        </td>
+                                        <td className="p-3 w-[33%] leading-snug">
+                                            - Rủi ro rời bỏ cao nếu: Khách gặp lỗi thường xuyên chưa được xử lý dứt điểm. Hoặc khách chỉ dùng các tính năng cơ bản, không thấy giá trị tương xứng.<br/>
+                                            <span className="italic text-slate-600 block mt-1">VD: Bán tạp hóa nhưng không dùng quản lý Lô/Date, chỉ in bill => Nguy cơ không tái ký cao.</span>
+                                        </td>
+                                    </tr>
+                                    <tr className="flex flex-grow w-full items-stretch">
+                                        <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 w-[22%]">4. MỨC ĐỘ PHỤ THUỘC VÀO HỆ SINH THÁI KIOTVIET</td>
+                                        <td className="p-3 border-r border-slate-200 w-[45%] leading-snug">
+                                            - Đo lường mức độ sử dụng các dịch vụ gia tăng và tính năng mở rộng (Kship, K-Finance).<br/>
+                                            - Kiểm tra trạng thái kích hoạt và sử dụng tính năng Hóa đơn điện tử (HĐĐT).
+                                        </td>
+                                        <td className="p-3 w-[33%] leading-snug">
+                                            - Sử dụng nhiều dịch vụ gia tăng đồng nghĩa với mức độ phụ thuộc lớn, giúp giảm thiểu tối đa tỷ lệ rời bỏ.<br/>
+                                            - Khách hàng sử dụng HĐĐT có nhu cầu lưu trữ dữ liệu lâu dài và bắt buộc, do đó tỷ lệ tái ký sẽ cao hơn.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 7
+                <Slide key="7">
+                    <SlideTitle>Nguyên tắc xác thực</SlideTitle>
+                    <div className="grid grid-cols-2 gap-10 flex-grow h-full pt-4 pb-8 items-stretch">
+                        
+                        <div className="bg-white border border-slate-200 rounded-3xl p-10 shadow-xl flex flex-col h-full transform transition hover:-translate-y-2">
+                            <h3 className="text-[26px] font-bold text-brand-blue mb-6 flex items-start gap-3 border-b-2 border-slate-100 pb-4 min-h-[100px]">
+                                <Icon name="check-circle-2" className="text-brand-blue shrink-0 mt-1" size={32} />
+                                Kiểm chứng thay vì mặc định
+                            </h3>
+                            <div className="text-[20px] text-slate-700 space-y-4 flex-grow">
+                                <p>Không vội kết luận từ thông tin khách hàng chia sẻ hoặc dữ liệu BI. Luôn xác thực lại bằng câu hỏi và các nguồn dữ liệu bổ&nbsp;sung.</p>
+                                <p>Khi khách phản ứng “giá cao”, cần tiếp tục làm rõ vì nguyên nhân có thể không chỉ nằm ở giá, mà còn do khách chưa thấy đủ giá trị, còn lỗi chưa xử lý, hoặc thực sự gặp khó khăn trong kinh&nbsp;doanh….</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white border border-slate-200 rounded-3xl p-10 shadow-xl flex flex-col h-full transform transition hover:-translate-y-2">
+                            <h3 className="text-[26px] font-bold text-brand-orange mb-6 flex items-start gap-3 border-b-2 border-slate-100 pb-4 leading-snug min-h-[100px]">
+                                <Icon name="check-circle-2" className="text-brand-orange shrink-0 mt-1" size={32} />
+                                <span>Xác định nguyên nhân cốt lõi <br/>thay vì xử lý lan man</span>
+                            </h3>
+                            <div className="text-[20px] text-slate-700 space-y-4 flex-grow">
+                                <p>Cần xác định nguyên nhân tác động trực tiếp nhất đến mức độ sẵn sàng chi&nbsp;trả và quyết định tái&nbsp;ký để có thể khoanh vùng hướng giải quyết ưu tiên vào xử lý những nguyên nhân cốt lõi, tránh xử lý lòng vòng hoặc tác động sai vấn&nbsp;đề.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 8
+                <Slide key="8">
+                    <SlideTitle>Nguyên tắc giải quyết vấn đề và chốt deal</SlideTitle>
+                    <div className="grid grid-cols-2 gap-8 flex-grow h-full pt-4 pb-4 items-stretch">
+                        
+                        <div className="bg-blue-50/80 p-8 rounded-3xl border border-blue-100 shadow-sm flex flex-col justify-start h-full">
+                            <h3 className="text-[24px] font-bold text-brand-blue mb-4 flex items-start gap-3 min-h-[70px]">
+                                <Icon name="users" size={28} className="text-brand-blue shrink-0 mt-1" /> Đứng cùng phía khách hàng
+                            </h3>
+                            <p className="text-[20px] text-slate-700 leading-relaxed pl-10 flex-grow">
+                                Cần lắng nghe trọn vẹn ngay cả khi khách hàng phản ứng gay gắt để hiểu được trải nghiệm và khiến khách cảm nhận được sự đồng&nbsp;hành.
+                            </p>
+                        </div>
+                        
+                        <div className="bg-orange-50/80 p-8 rounded-3xl border border-orange-100 shadow-sm flex flex-col justify-start h-full">
+                            <h3 className="text-[24px] font-bold text-brand-orange mb-4 flex items-start gap-3 min-h-[70px]">
+                                <Icon name="target" size={28} className="text-brand-orange shrink-0 mt-1" /> Tập trung giải quyết vấn đề trọng tâm
+                            </h3>
+                            <p className="text-[20px] text-slate-700 leading-relaxed pl-10 flex-grow">
+                                Ưu tiên xử lý vấn đề tác động lớn nhất đến quyết định tái&nbsp;ký, thay vì cố gắng giải quyết đồng thời tất cả vấn đề khách đề&nbsp;cập.
+                            </p>
+                        </div>
+
+                        <div className="bg-green-50/80 p-8 rounded-3xl border border-green-100 shadow-sm flex flex-col justify-start h-full">
+                            <h3 className="text-[24px] font-bold text-green-700 mb-4 flex items-start gap-3 min-h-[70px]">
+                                <Icon name="star" size={28} className="text-green-700 shrink-0 mt-1" /> Tập trung vào giá trị
+                            </h3>
+                            <p className="text-[20px] text-slate-700 leading-relaxed pl-10 flex-grow">
+                                Khách còn kinh doanh là vẫn có cơ hội tái&nbsp;ký, miễn là Sales chứng minh được phần mềm giá&nbsp;trị hơn so với chi phí tái&nbsp;ký bỏ&nbsp;ra.
+                            </p>
+                        </div>
+
+                        <div className="bg-purple-50/80 p-8 rounded-3xl border border-purple-100 shadow-sm flex flex-col justify-start h-full">
+                            <h3 className="text-[24px] font-bold text-purple-700 mb-4 flex items-start gap-3 min-h-[70px]">
+                                <Icon name="zap" size={28} className="text-purple-700 shrink-0 mt-1" /> Linh hoạt thời điểm chốt tái ký
+                            </h3>
+                            <p className="text-[20px] text-slate-700 leading-relaxed pl-10 flex-grow">
+                                Khi vấn đề chính đang được tháo gỡ và khách tiếp nhận tích cực, cần đề xuất tái&nbsp;ký ngay. Không chờ xử lý xong hết toàn bộ vấn đề mới chốt deal, tập trung mục tiêu chốt càng nhanh càng&nbsp;tốt.
+                            </p>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 9
+                <Slide key="9">
+                    <SlideTitle>Thuyết phục chốt deal bằng giá trị</SlideTitle>
+                    <div className="flex flex-col flex-grow h-full overflow-hidden pb-4">
+                        
+                        <div className="bg-orange-50 border border-orange-200 text-orange-800 px-6 py-3 rounded-xl inline-block w-fit mb-4 text-[18px] font-medium shadow-sm">
+                            <span className="font-bold">&lt;Cách áp dụng trong tình huống khách không thấy đáng tiền:</span> Đưa giá trị như thế nào để thuyết phục?&gt;
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-8 h-full flex-grow items-stretch">
+                            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-blue mb-4 border-b-2 border-slate-100 pb-3 leading-snug flex items-center gap-3">
+                                    <Icon name="check-circle-2" className="text-brand-blue shrink-0" size={28} />
+                                    1. Không vội giảm giá
+                                </h3>
+                                <ul className="space-y-4 text-[18px] text-slate-700 flex-grow">
+                                    <li>- Khi khách chê sản phẩm, không nên lập tức dùng ưu đãi để thuyết phục.</li>
+                                    <li>- Giảm&nbsp;giá quá sớm có thể khiến khách càng cho rằng sản phẩm không xứng đáng với mức giá ban đầu.</li>
+                                    <li>
+                                        <strong className="text-brand-blue block mb-2 mt-4 text-[20px]">Cách thực hiện:</strong>
+                                        <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 leading-relaxed">
+                                            Đề xuất giá → Đánh giá phản ứng → Làm rõ điểm khách chưa thấy thuyết phục → Bổ sung giá trị còn thiếu → Tiếp tục cho tới khi thuyết phục thành&nbsp;công.
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-orange mb-4 border-b-2 border-slate-100 pb-3 leading-snug flex items-center gap-3">
+                                    <Icon name="check-circle-2" className="text-brand-orange shrink-0" size={28} />
+                                    2. Mang lại giá trị vượt ngoài kỳ vọng
+                                </h3>
+                                <ul className="space-y-3 text-[17px] text-slate-700 flex-grow">
+                                    <li>- Không chỉ giúp khách nhìn thấy giá trị của KiotViet trong việc quản lý và vận hành hiện tại. Sales cần chủ động mang tới cho khách những giải pháp có thể cải thiện hoạt động kinh doanh của khách, đặc biệt với những khách kinh doanh chưa hiệu&nbsp;quả.</li>
+                                    <li>- Đề xuất giải pháp cải thiện hoạt động kinh doanh: tinh gọn menu, áp dụng ưu đãi giờ thấp điểm, mở rộng kênh bán qua Web Order hoặc ứng dụng giao đồ ăn.</li>
+                                    <li>- Giới thiệu các tính năng, giải pháp hoặc cải tiến mới của KiotViet phù hợp với hiện trạng nhưng khách chưa biết khai thác.</li>
+                                    <li>- Kết nối khách với các giải pháp hỗ trợ rộng hơn như liên kết API, giải pháp Thuế và Kế&nbsp;toán.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 10
+                <Slide key="10">
+                    <SlideTitle>Tạo lại niềm tin với khách hàng từng thất vọng</SlideTitle>
+                    <div className="flex flex-col flex-grow h-full overflow-hidden pb-4">
+                        
+                        <div className="bg-blue-50 border border-blue-200 text-blue-800 px-6 py-3 rounded-xl inline-block w-fit mb-4 text-[18px] font-medium shadow-sm">
+                            <span className="font-bold">&lt;Cách áp dụng trong tình huống khách thất vọng&gt;</span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-8 h-full flex-grow items-stretch">
+                            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-blue mb-4 border-b-2 border-slate-100 pb-3 leading-snug flex items-center gap-3">
+                                    <Icon name="check-circle-2" className="text-brand-blue shrink-0" size={28} />
+                                    1. Chủ động nhận trách nhiệm và theo sát xử lý
+                                </h3>
+                                <ul className="space-y-4 text-[19px] text-slate-700 flex-grow">
+                                    <li>- Khi khách đang gặp vấn đề với phần mềm, cần ưu tiên xử lý trước, chưa vội đề cập đến chi phí tái&nbsp;ký.</li>
+                                    <li>- Sales chủ động nhận trách nhiệm theo sát, phối hợp với các phòng ban liên quan và cho khách biết rõ KiotViet đang huy động nguồn lực để xử lý vấn đề như thế nào.</li>
+                                    <li className="bg-blue-50 p-4 rounded-xl border border-blue-100 italic text-slate-600 mt-4 text-[17px]">
+                                        Ví dụ: Phối hợp với nhân viên Direct Sales đến hỗ trợ trực tiếp hoặc cập nhật rõ cho khách về việc các bộ phận đang cùng tham gia xử lý.
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl flex flex-col h-full">
+                                <h3 className="text-[24px] font-bold text-brand-orange mb-4 border-b-2 border-slate-100 pb-3 leading-snug flex items-start gap-3">
+                                    <Icon name="check-circle-2" className="text-brand-orange shrink-0 mt-1" size={28} />
+                                    2. Xây dựng lại niềm tin mới cho khách hàng
+                                </h3>
+                                <ul className="space-y-4 text-[19px] text-slate-700 flex-grow">
+                                    <li>- Không chỉ cam kết bằng lời nói, cần để khách nhìn thấy sự thay đổi thông qua tiến độ xử lý, quá trình phối hợp,... cần giúp khách tin tưởng vào cách KiotViet sẽ đồng hành và hỗ trợ trong thời gian tới.</li>
+                                    <li>- Tạo cho khách một niềm tin mới vào những cải tiến thay đổi về chất lượng sản phẩm dịch vụ của KiotViet để khách yên tâm tiếp tục sử dụng.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 11
+                <Slide key="11">
+                    <SlideTitle>Định hướng chốt deal</SlideTitle>
+                    <div className="grid grid-cols-2 gap-8 flex-grow h-full pt-2 pb-6 items-stretch">
+                        
+                        {/* Box 1 */}
+                        <div className="bg-blue-50/50 border border-blue-100 rounded-3xl p-8 shadow-md flex flex-col h-full">
+                            <h3 className="text-[24px] font-bold text-brand-blue mb-4 min-h-[70px]">1. Ưu tiên chốt gói càng cao càng tốt</h3>
+                            <div className="text-[19px] text-slate-700 min-h-[100px]">
+                                Khai thác tối đa khả năng chi trả, hướng khách gói càng cao càng tốt. Không bó hẹp vào giá mua trước&nbsp;đây.
+                            </div>
+                            
+                            {/* Khối ví dụ ép flex-1 để tự co giãn lấp đầy không gian */}
+                            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col flex-1 min-h-[220px]">
+                                <div className="bg-slate-100 px-4 py-2 border-b border-slate-200 font-bold text-slate-700 text-[18px]">Ví dụ:</div>
+                                <div className="p-5 flex flex-col justify-center flex-grow">
+                                    <p className="text-[15px] text-slate-700 italic leading-relaxed text-center px-4">
+                                        Không tự giới hạn mục tiêu ở mức 1,8 triệu với khách từng mua gói 1,5 triệu, vì tiềm năng thực tế có thể chốt được gói 4&nbsp;triệu.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Box 2 */}
+                        <div className="bg-orange-50/50 border border-orange-100 rounded-3xl p-8 shadow-md flex flex-col h-full">
+                            <h3 className="text-[24px] font-bold text-brand-orange mb-4 min-h-[70px]">2. Làm rõ giá trị tăng thêm với bối cảnh kinh doanh của khách hàng</h3>
+                            <div className="text-[19px] text-slate-700 min-h-[100px]">
+                                Quy đổi các thành phần tặng kèm (Hóa đơn điện tử, thiết bị, tính năng mở rộng...) thành con số tiền cụ thể, thay vì chỉ liệt kê chung&nbsp;chung.
+                            </div>
+                            
+                            {/* Khối ví dụ ép flex-1, Font size 14.5px vừa khít chữ */}
+                            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col flex-1 min-h-[220px]">
+                                <div className="bg-slate-100 px-4 py-2 border-b border-slate-200 font-bold text-slate-700 text-[18px]">Ví dụ:</div>
+                                <div className="p-4 space-y-3 flex flex-col justify-center flex-grow">
+                                    <div className="text-[14px] text-slate-700 flex gap-2 items-start">
+                                        <Icon name="x-circle" className="text-red-600 shrink-0 mt-0.5" size={18} />
+                                        <span><strong className="text-red-600">Không nói:</strong> <span className="italic">"Gói này bên em tặng kèm 20.000 Hóa đơn điện&nbsp;tử."</span></span>
+                                    </div>
+                                    <div className="text-[14px] text-slate-700 flex gap-2 items-start">
+                                        <Icon name="check-circle-2" className="text-green-600 shrink-0 mt-0.5" size={18} />
+                                        <span><strong className="text-green-600">Nên nói:</strong> <span className="italic">"Anh nâng cấp lên gói Chuyên nghiệp không chỉ tối ưu mở rộng kênh bán online, mà anh còn được tặng 20.000 HĐĐT. Nếu mua lẻ bên ngoài sẽ tốn gần 10 triệu đồng - còn nhiều hơn cả phí gia hạn phần mềm. Tính ra là KiotViet tài trợ 100% chi phí này để anh xuất hóa đơn thoải mái cả năm không cần lo nghĩ, không phải chi thêm gì luôn&nbsp;anh."</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 12
+                <Slide key="12" isTitle={true}>
+                    <div className="flex flex-col justify-center items-center h-full relative z-10 text-center">
+                        <motion.h2 
+                            initial={{ scale: 0.8, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            className="text-[120px] font-black text-white leading-tight drop-shadow-2xl tracking-widest"
+                        >
+                            Q & A
+                        </motion.h2>
+                    </div>
+                </Slide>,
+
+                // Slide 13
+                <Slide key="13">
+                    <SlideTitle>Phần 2: Đúc kết cá nhân</SlideTitle>
+                    <div className="flex flex-col flex-grow justify-center items-center h-full w-full pb-4">
+                        
+                        <div className="mb-6 bg-blue-50/90 p-5 rounded-2xl border border-blue-100 w-full text-center shadow-sm">
+                            <p className="text-[26px] text-brand-blue font-black uppercase tracking-widest flex items-center justify-center gap-3">
+                                <Icon name="activity" size={28} />
+                                HOẠT ĐỘNG
+                            </p>
+                        </div>
+
+                        <div className="space-y-6 w-full max-w-6xl mx-auto">
+                            <div className="flex gap-6 items-center bg-white p-8 rounded-3xl shadow-lg border border-slate-100 transform transition hover:-translate-y-1">
+                                <div className="w-16 h-16 bg-brand-orange text-white rounded-full flex justify-center items-center font-bold text-3xl shrink-0">1</div>
+                                <span className="leading-relaxed text-[22px] text-slate-800 font-medium">
+                                    Học viên chiêm nghiệm lại tình huống khách hàng chốt chưa hiệu quả của mình trước đây do chưa xác định được mức độ sẵn sàng chi trả hoặc chưa chốt deal bằng giá trị và chia sẻ tình huống đó với nhau.
+                                </span>
+                            </div>
+                            
+                            <div className="flex gap-6 items-center bg-white p-8 rounded-3xl shadow-lg border border-slate-100 transform transition hover:-translate-y-1">
+                                <div className="w-16 h-16 bg-brand-orange text-white rounded-full flex justify-center items-center font-bold text-3xl shrink-0">2</div>
+                                <span className="leading-relaxed text-[22px] text-slate-800 font-medium">
+                                    Đưa ra hướng xử lý mới có vận dụng kỹ năng Xác định mức độ chi trả & Chốt deal bằng giá trị.
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </Slide>,
+
+                // Slide 14
+                <Slide key="14">
+                    <div className="flex flex-col justify-center items-center h-full relative z-10 text-center w-full">
+                        <div className="bg-gradient-to-tr from-brand-blue to-blue-800 p-16 rounded-[3rem] shadow-2xl border border-blue-400/30 transform transition hover:scale-105 w-full max-w-5xl">
+                            <h2 className="text-[64px] font-black text-white leading-tight uppercase drop-shadow-lg mb-6">
+                                Phần 3<br/>
+                                <span className="text-brand-orange">Cam kết hành động</span>
+                            </h2>
+                            <div className="w-32 h-2 bg-brand-orange mx-auto rounded-full"></div>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 15
+                <Slide key="15" isTitle={true}>
+                    <img 
+                        src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=1200" 
+                        alt="Team Success" 
+                        className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40"
+                    />
+                    <div className="relative z-10 text-center max-w-5xl p-8 mx-auto h-full flex flex-col justify-center items-center">
+                        <div className="bg-white/10 backdrop-blur-md border border-white/20 p-12 rounded-3xl shadow-2xl w-full transform transition hover:scale-105">
+                            <motion.h2 
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                className="text-[72px] font-black text-white leading-tight drop-shadow-2xl tracking-wide"
+                            >
+                                Chúc các bạn<br/>
+                                chốt deal thành công!
+                            </motion.h2>
+                        </div>
+                    </div>
+                </Slide>
+            ];
+
+            const nextSlide = React.useCallback(() => {
+                setCurrentSlide(p => Math.min(p + 1, slides.length - 1));
+            }, [slides.length]);
+
+            const prevSlide = React.useCallback(() => {
+                setCurrentSlide(p => Math.max(p - 1, 0));
+            }, []);
+
+            React.useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                    if (e.key === 'ArrowLeft') prevSlide();
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, [nextSlide, prevSlide]);
+
+            return (
+                <div className="relative w-screen h-screen flex items-center justify-center">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={currentSlide}
+                            initial={{ opacity: 0, x: 30, filter: 'blur(5px)' }}
+                            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                            exit={{ opacity: 0, x: -30, filter: 'blur(5px)' }}
+                            transition={{ duration: 0.4, ease: "easeOut" }}
+                            className="absolute inset-0 w-full h-full flex items-center justify-center"
+                        >
+                            {slides[currentSlide]}
+                        </motion.div>
+                    </AnimatePresence>
+
+                    <div className="fixed bottom-6 right-8 flex items-center gap-3 z-50">
+                        <button 
+                            onClick={prevSlide}
+                            disabled={currentSlide === 0}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full transition-all backdrop-blur-sm border border-white/40 shadow-sm ${currentSlide === 0 ? 'opacity-30 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white/60 text-brand-blue hover:bg-brand-orange hover:text-white hover:border-brand-orange'}`}
+                        >
+                            <span className="inline-flex items-center justify-center shrink-0"><i data-lucide="chevron-left" width="18" height="18"></i></span>
+                        </button>
+                        <div className="text-sm font-semibold text-slate-600 bg-white/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/40 shadow-sm min-w-[60px] text-center">
+                            {currentSlide + 1} / {slides.length}
+                        </div>
+                        <button 
+                            onClick={nextSlide}
+                            disabled={currentSlide === slides.length - 1}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full transition-all backdrop-blur-sm border border-white/40 shadow-sm ${currentSlide === slides.length - 1 ? 'opacity-30 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white/60 text-brand-blue hover:bg-brand-orange hover:text-white hover:border-brand-orange'}`}
+                        >
+                            <span className="inline-flex items-center justify-center shrink-0"><i data-lucide="chevron-right" width="18" height="18"></i></span>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Presentation />);
+        
+        // Initialize lucide icons for the static navigation buttons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

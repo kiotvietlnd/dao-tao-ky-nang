@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lộ Trình Đào Tạo Kỹ Năng TSSGN 2027 - KiotViet</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif;
+            font-size: 14px; 
+            -webkit-tap-highlight-color: transparent;
+            color: #334155;
+            background-color: #f1f5f9;
+        }
+
+        /* Chế độ Ẩn Sidebar & Zoom lớn full màn hình (Desktop >= 1024px) */
+        @media (min-width: 1024px) {
+            html.fullscreen-mode {
+                font-size: 18px;
+            }
+            html.fullscreen-mode body {
+                font-size: 0.875rem;
+            }
+            html.fullscreen-mode #sidebar {
+                display: none !important;
+            }
+            html.fullscreen-mode #headerContainer,
+            html.fullscreen-mode #layoutContainer {
+                max-width: 100% !important;
+            }
+        }
+        @media (min-width: 1536px) {
+            html.fullscreen-mode {
+                font-size: 19.5px;
+            }
+        }
+
+        /* Nền chuyển động mượt */
+        .tech-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -10; background: #f8fafc; }
+        .glow-blob-1, .glow-blob-2 { 
+            position: absolute; width: 45vw; height: 45vw; filter: blur(120px); border-radius: 50%; 
+            transition: background 1.2s ease-in-out; pointer-events: none;
+        }
+        .glow-blob-1 { top: -10%; left: -10%; background: rgba(37, 99, 235, 0.08); } 
+        .glow-blob-2 { bottom: -10%; right: -10%; background: rgba(14, 165, 233, 0.08); }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Sidebar link active state */
+        .nav-link.active {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            border-left: 3px solid #2563eb;
+        }
+
+        .script-quote {
+            background: #f8fafc;
+            border-left: 4px solid #0284c7;
+            padding: 12px 16px;
+            border-radius: 0 10px 10px 0;
+            color: #1e293b;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Soft Glow Background -->
+    <div class="tech-bg">
+        <div class="glow-blob-1"></div>
+        <div class="glow-blob-2"></div>
+    </div>
+
+    <!-- Header Cố Định -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 lg:px-8 py-3">
+        <div id="headerContainer" class="max-w-7xl mx-auto flex items-center justify-between gap-3 transition-all duration-300">
+            <div class="flex items-center gap-3">
+                <button id="mobileSidebarToggle" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <button id="desktopSidebarToggle" onclick="toggleDesktopSidebar()" title="Ẩn thanh sidebar & phóng to toàn màn hình" aria-label="Ẩn/Hiện Sidebar"
+                    class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition-all">
+                    <i id="desktopSidebarIcon" class="fa-solid fa-angles-left text-sm"></i>
+                </button>
+                <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('view-roadmap')">
+                    <img src="https://logo.kiotviet.vn/KiotViet-Logo-Horizontal.svg" alt="KiotViet" class="h-7 md:h-8">
+                    <span class="text-xs uppercase font-extrabold tracking-wider bg-blue-100 text-blue-700 px-2 py-0.5 rounded hidden sm:inline-block">TSSGN 2027</span>
+                </div>
+            </div>
+
+            <!-- Tìm kiếm nhanh chương trình -->
+            <div class="relative flex-1 max-w-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                </div>
+                <input type="text" id="searchInput" placeholder="Tìm nhanh: 3H, 4G, kịch bản, giá, từ chối, COC..." 
+                    class="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-100 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                <button id="clearSearch" class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Overlay Mobile -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+    <!-- Layout Container -->
+    <div id="layoutContainer" class="max-w-7xl mx-auto px-3 lg:px-8 py-5 w-full flex-grow flex gap-5 items-start transition-all duration-300">
+        
+        <!-- SIDEBAR THU GỌN ~180px -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-20 left-0 h-full lg:h-[calc(100vh-6rem)] w-52 lg:w-48 bg-white lg:bg-white/95 lg:backdrop-blur-md z-50 lg:z-10 p-2.5 rounded-none lg:rounded-xl border-r lg:border border-slate-200 shadow-xl lg:shadow-sm overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between flex-shrink-0">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-200 lg:hidden">
+                    <span class="font-extrabold text-xs text-slate-800">MỤC LỤC ĐÀO TẠO</span>
+                    <button id="closeSidebar" class="text-slate-400 p-1"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <nav class="space-y-2 text-[11px] leading-snug">
+                    <!-- PHẦN 1 -->
+                    <div>
+                        <button onclick="switchView('view-roadmap')" id="nav-roadmap" class="nav-link w-full text-left px-2 py-1.5 rounded-md font-bold text-slate-700 hover:bg-slate-100 transition-colors active">
+                            <span>PHẦN 1: LỘ TRÌNH</span>
+                        </button>
+                    </div>
+
+                    <!-- PHẦN 2 -->
+                    <div class="space-y-0.5">
+                        <button onclick="switchView('view-programs-summary')" id="nav-programs-summary" class="nav-link w-full text-left px-2 py-1.5 rounded-md font-black uppercase text-[10px] text-slate-800 hover:bg-slate-100 flex items-center justify-between">
+                            <span>PHẦN 2: NỘI DUNG ĐÀO TẠO</span>
+                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+                        </button>
+                        
+                        <div class="pl-1.5 ml-1 border-l border-slate-200 space-y-0.5">
+                            <button onclick="switchView('detail-coc-crm')" id="nav-coc-crm" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                1. COC-CRM
+                            </button>
+                            <button onclick="switchView('detail-call-script')" id="nav-call-script" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                2. KỊCH BẢN CUỘC GỌI
+                            </button>
+                            <button onclick="switchView('detail-cam-nang')" id="nav-cam-nang" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                3. CẨM NANG NGÀNH HÀNG
+                            </button>
+                            <button onclick="switchView('detail-3h')" id="nav-3h" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                4. KHAI THÁC THÔNG TIN & NHU CẦU
+                            </button>
+                            <button onclick="switchView('detail-tu-choi')" id="nav-tu-choi" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                5. THUYẾT PHỤC & XỬ LÝ TỪ CHỐI
+                            </button>
+                            <button onclick="switchView('detail-tips-gia')" id="nav-tips-gia" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                6. 3 GIAI ĐOẠN TƯ VẤN & NGUYÊN TẮC TƯ VẤN GIÁ
+                            </button>
+                            <button onclick="switchView('detail-khgt')" id="nav-khgt" class="nav-link w-full text-left px-2 py-1 rounded text-slate-600 hover:bg-blue-50 hover:text-blue-600 block transition-colors">
+                                7. XÂY NGUỒN KHGT
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PHẦN 3 -->
+                    <div>
+                        <button onclick="switchView('view-vai-tro')" id="nav-vai-tro" class="nav-link w-full text-left px-2 py-1.5 rounded-md font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+                            <span>PHẦN 3: PHỐI HỢP</span>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 text-center">
+                <a href="https://daotao.kiotviet.com" target="_blank" class="text-[10px] text-blue-600 font-bold hover:underline">
+                    <i class="fa-solid fa-graduation-cap"></i> LMS KiotViet
+                </a>
+            </div>
+        </aside>
+
+        <!-- KHU VỰC HIỂN THỊ NỘI DUNG CHÍNH (CONTENT AREA) -->
+        <main class="flex-1 w-full min-w-0">
+
+            <!-- ================= VIEW 1: PHẦN 1 - TỔNG QUAN LỘ TRÌNH 2027 ================= -->
+            <div id="view-roadmap" class="content-view fade-in space-y-6">
+                <!-- Banner Tiêu đề Phần 1 -->
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 shadow-md">
+                    <h1 class="text-xl lg:text-3xl font-extrabold tracking-tight">I. LỘ TRÌNH ĐÀO TẠO KỸ NĂNG TSSGN 2027</h1>
+                </div>
+
+                <!-- 3 Cột Giai đoạn -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 2 tuần đầu -->
+                    <div class="bg-white rounded-xl p-4 border border-blue-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="mb-2">
+                                <span class="px-2 py-0.5 bg-blue-100 text-blue-700 font-bold text-xs rounded">Giai đoạn 1</span>
+                            </div>
+                            <h3 class="font-extrabold text-base text-slate-800">2 tuần đầu</h3>
+                            <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Quy định COC</li>
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Kịch bản cuộc gọi - Call Script</li>
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Cẩm nang ngành hàng</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Thử việc -->
+                    <div class="bg-white rounded-xl p-4 border border-amber-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="mb-2">
+                                <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold text-xs rounded">Giai đoạn 2</span>
+                            </div>
+                            <h3 class="font-extrabold text-base text-slate-800">Thử việc</h3>
+                            <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Kỹ năng khai thác & Khơi gợi nhu cầu</li>
+                                <li class="flex items-center gap-1.5 text-slate-400"><i class="fa-regular fa-clock text-amber-500"></i> Kỹ năng tư vấn giải pháp & chốt sale hiệu quả</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Chính thức <1 năm -->
+                    <div class="bg-white rounded-xl p-4 border border-purple-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="mb-2">
+                                <span class="px-2 py-0.5 bg-purple-100 text-purple-800 font-bold text-xs rounded">Giai đoạn 3</span>
+                            </div>
+                            <h3 class="font-extrabold text-base text-slate-800">Chính thức &lt;1 năm</h3>
+                            <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Kỹ năng thuyết phục & xử lý từ chối</li>
+                                <li class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-500"></i> Kỹ năng xây dựng mối quan hệ tạo nguồn KHGT</li>
+                                <li class="flex items-center gap-1.5 text-slate-400"><i class="fa-regular fa-clock text-amber-500"></i> Kỹ năng phân bổ thời gian chăm sóc KH</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng chi tiết toàn bộ lộ trình -->
+                <div class="glass-panel rounded-2xl p-5">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-table-list text-blue-600"></i> Chi tiết các chương trình trong lộ trình 2027
+                    </h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                    <th class="py-3 px-3 w-32">Giai đoạn</th>
+                                    <th class="py-3 px-3">Nội dung đào tạo</th>
+                                    <th class="py-3 px-3 w-64">Hình thức</th>
+                                    <th class="py-3 px-3 w-32 text-center">Tình trạng</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <!-- 2 tuần đầu -->
+                                <tr class="hover:bg-slate-50">
+                                    <td rowspan="3" class="py-3 px-3 font-bold text-blue-700 bg-blue-50/30 align-top">2 tuần đầu</td>
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Quy định COC</td>
+                                    <td class="py-3 px-3 text-slate-600">Elearning: Video + Quiz</td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kịch bản cuộc gọi - Call Script</td>
+                                    <td class="py-3 px-3 text-slate-600">
+                                        Elearning: Video + Quiz<br>
+                                        Offline: Luyện tập thực hành tình huống<br>
+                                        Test Call
+                                    </td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Cẩm nang ngành hàng</td>
+                                    <td class="py-3 px-3 text-slate-600">Tài liệu tra cứu</td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <!-- Thử việc -->
+                                <tr class="hover:bg-slate-50">
+                                    <td rowspan="2" class="py-3 px-3 font-bold text-amber-700 bg-amber-50/30 align-top">Thử việc</td>
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kỹ năng khai thác thông tin & Khơi gợi nhu cầu</td>
+                                    <td class="py-3 px-3 text-slate-600">
+                                        Elearning: Video + Quiz<br>
+                                        Offline: Luyện tập thực hành tình huống
+                                    </td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kỹ năng tư vấn giải pháp & chốt sale hiệu quả (tư vấn lợi ích tính năng & giá cả ưu đãi)</td>
+                                    <td class="py-3 px-3 text-slate-600">
+                                        Elearning: Video + Quiz<br>
+                                        Buổi thực hành cùng Coacher
+                                    </td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-300">Chưa triển khai</span></td>
+                                </tr>
+                                <!-- Chính thức <1 năm -->
+                                <tr class="hover:bg-slate-50">
+                                    <td rowspan="3" class="py-3 px-3 font-bold text-purple-700 bg-purple-50/30 align-top">Chính thức &lt;1 năm</td>
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kỹ năng thuyết phục & xử lý từ chối</td>
+                                    <td class="py-3 px-3 text-slate-600">
+                                        Elearning: Video + Quiz<br>
+                                        Offline: Luyện tập thực hành tình huống
+                                    </td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kỹ năng xây dựng mối quan hệ với khách hàng tạo nguồn KHGT</td>
+                                    <td class="py-3 px-3 text-slate-600">Buổi học cùng GV</td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã triển khai</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3 px-3 font-semibold text-slate-800">Kỹ năng phân bổ thời gian chăm sóc khách hàng theo mức độ tiềm năng</td>
+                                    <td class="py-3 px-3 text-slate-600">
+                                        Elearning: Video + Quiz<br>
+                                        Buổi thực hành cùng Coacher
+                                    </td>
+                                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-300">Chưa triển khai</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chuyển nhanh sang Phần 2 -->
+                <div class="flex justify-end">
+                    <button onclick="switchView('view-programs-summary')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all">
+                        <span>Xem danh sách đề mục đào tạo</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 2: PHẦN 2 - LIỆT KÊ ĐỀ MỤC & MỤC TIÊU ================= -->
+            <div id="view-programs-summary" class="content-view hidden fade-in space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-blue-600 uppercase">Danh mục nghiệp vụ</span>
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">II. NỘI DUNG ĐÀO TẠO</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tổng hợp đề mục và mục tiêu từng chương trình. Bấm "Tìm hiểu thêm" để mở kịch bản chi tiết.</p>
+                    </div>
+                    <button onclick="switchView('view-roadmap')" class="text-xs text-slate-500 hover:text-blue-600 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Lộ trình tổng thể
+                    </button>
+                </div>
+
+                <!-- Lưới 7 Chương Trình Đào Tạo (Tiêu đề CAPS LOCK) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- 1. COC-CRM -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">1</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">1. ĐÀO TẠO COC-CRM</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Giúp nhân viên kinh doanh mới trang bị đầy đủ kiến thức cơ bản cần thiết để tuân thủ đúng quy trình, tránh các lỗi sai phổ biến và nâng cao hiệu quả công việc.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-video mr-1"></i> Video + Quiz</span>
+                            <button onclick="switchView('detail-coc-crm')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Kịch bản cuộc gọi -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">2</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">2. KỊCH BẢN CUỘC GỌI - CALL SCRIPT</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Áp dụng đúng quy trình 5 bước kịch bản cuộc gọi (Kết nối, Xác thực, Khai thác, Tư vấn, Demo & Chốt) vào trong tình huống tư vấn thực tế.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-phone mr-1"></i> 5 bước chuẩn + Thoại mẫu</span>
+                            <button onclick="switchView('detail-call-script')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Cẩm nang ngành hàng -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">3</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">3. CẨM NANG NGÀNH HÀNG</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Cung cấp tài liệu tra cứu đặc thù kinh doanh, khó khăn vận hành và giải pháp phần mềm cho hơn 20+ mô hình ngành hàng Retail, F&B, Salon & Hotel.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-book-bookmark mr-1"></i> Tài liệu tra cứu</span>
+                            <button onclick="switchView('detail-cam-nang')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Khai thác thông tin & Nhu cầu -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">4</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">4. KỸ NĂNG KHAI THÁC THÔNG TIN & KHƠI GỢI NHU CẦU</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Nhận diện các sai lầm phổ biến, đặt câu hỏi có tiến trình 3H (Hiện trạng - Hạn chế - Hậu quả), phân biệt Nhu cầu với Điểm đau và ứng dụng cẩm nang ngành hàng.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-comments-question mr-1"></i> Tiến trình 3H</span>
+                            <button onclick="switchView('detail-3h')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 5. Thuyết phục & Xử lý từ chối -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">5</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">5. KỸ NĂNG THUYẾT PHỤC & XỬ LÝ TỪ CHỐI</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Xử lý từ chối của khách hàng theo tiến trình 3 bước và sẵn sàng xử lý 6 lý do thường gặp.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved mr-1"></i> 6 tình huống từ chối</span>
+                            <button onclick="switchView('detail-tu-choi')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 6. 3 giai đoạn tư vấn & Tips giá -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">6</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Nghiệp vụ chuẩn</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">6. 3 GIAI ĐOẠN TƯ VẤN & NGUYÊN TẮC TƯ VẤN GIÁ</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Làm chủ quy trình 3 giai đoạn tư vấn (Tiếp cận & Báo giá - Đánh giá nhu cầu - Chốt hợp đồng) và thực thi 5 nguyên tắc tư vấn giá dựa trên 3 căn cứ.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-tags mr-1"></i> 5 nguyên tắc báo giá</span>
+                            <button onclick="switchView('detail-tips-gia')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 7. Xây dựng nguồn KHGT -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:border-blue-400 transition-all md:col-span-2">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center">7</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã triển khai</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-800">7. KỸ NĂNG XÂY DỰNG NGUỒN KHGT</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Mục tiêu:</strong> Hiểu rõ mấu chốt để có nguồn giới thiệu, nhận diện nguyên nhân khách hàng không giới thiệu và thực hiện thuần thục quy trình 4G (Gây ấn tượng - Giữ kết nối - Gia tăng giá trị - Giới thiệu tự nhiên).
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-share-nodes mr-1"></i> Quy trình 4G + Case chị Trang</span>
+                            <button onclick="switchView('detail-khgt')" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">
+                                <span>Tìm hiểu thêm</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 1: COC-CRM ================= -->
+            <div id="detail-coc-crm" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 border-l-4 border-l-blue-600 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-800">1. ĐÀO TẠO COC-CRM</h2>
+                        <a href="https://daotao.kiotviet.com/course/dao-tao-coc-crm" target="_blank" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition-colors w-fit">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Link khóa học: Đào tạo COC-CRM
+                        </a>
+                    </div>
+                    
+                    <!-- Mục tiêu -->
+                    <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200">
+                        <div class="text-xs font-bold uppercase tracking-wider text-blue-900 mb-1">Mục tiêu:</div>
+                        <p class="text-slate-700 leading-relaxed text-sm">
+                            Giúp nhân viên kinh doanh mới trang bị đầy đủ kiến thức cơ bản cần thiết để tuân thủ đúng quy trình, tránh các lỗi sai phổ biến và nâng cao hiệu quả công việc.
+                        </p>
+                    </div>
+
+                    <!-- Nội dung bài học -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                        <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-blue-600"></i> Nội dung bài học:
+                        </div>
+                        <ul class="list-disc list-inside text-xs md:text-sm text-slate-700 space-y-1.5 pl-1">
+                            <li>Quản lý khách hàng (theo khu vực và trên CRM)</li>
+                            <li>Trạng thái của Lead và Contact và quyền chăm sóc tương ứng từng trạng thái</li>
+                            <li>Các thao tác cơ bản với Lead và Contact (tạo mới, chuyển trạng thái, convert)</li>
+                            <li>Các câu hỏi xác thực khách hàng và cách xử lý trong từng tình huống</li>
+                            <li>Xử lý trùng khách hàng</li>
+                            <li>Chuyển giao khách hàng</li>
+                            <li>Trả thưởng KHGTKH & Quy định quảng bá sản phẩm</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 2: KỊCH BẢN CUỘC GỌI ================= -->
+            <div id="detail-call-script" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                
+                <div class="glass-panel rounded-2xl p-6 space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">2. KỊCH BẢN CUỘC GỌI TƯ VẤN (CALL SCRIPT)</h2>
+                        <a href="https://daotao.kiotviet.com/course/dao-tao-telesales-kich-ban-cuoc-goi" target="_blank" class="text-xs font-bold text-blue-600 bg-blue-50 px-3.5 py-2 rounded-xl hover:bg-blue-100 w-fit">
+                            <i class="fa-solid fa-link"></i> Link khóa học Call Script
+                        </a>
+                    </div>
+
+                    <!-- Mục tiêu & Tổng quan -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-200 text-xs md:text-sm">
+                            <div class="font-bold text-blue-900 mb-1"><i class="fa-solid fa-bullseye text-blue-600"></i> Mục tiêu:</div>
+                            <p class="text-slate-700">Áp dụng đúng quy trình 5 bước kịch bản cuộc gọi vào trong tình huống tư vấn khách hàng.</p>
+                        </div>
+                        <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200 text-xs md:text-sm">
+                            <div class="font-bold text-amber-900 mb-1"><i class="fa-solid fa-lightbulb text-amber-600"></i> Tổng quan:</div>
+                            <p class="text-slate-700">Cuộc gọi tư vấn tại KiotViet được xây dựng xoay quanh việc đồng hành cùng khách hàng giải quyết vấn đề kinh doanh. Khi khách hàng hiểu rõ vấn đề của họ và thấy được giải pháp phù hợp, quyết định mua hàng sẽ trở nên tự nhiên hơn.</p>
+                        </div>
+                    </div>
+
+                    <!-- 5 Bước Timeline CÓ MŨI TÊN NỐI -->
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase text-slate-500 mb-3">Quy trình 5 bước kịch bản cuộc gọi:</div>
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-center text-xs font-bold">
+                            <div class="flex-1 min-w-[95px] bg-white p-2.5 rounded-lg border border-slate-200 text-blue-700 shadow-sm">1. Kết nối</div>
+                            <div class="text-slate-400 font-bold hidden sm:block"><i class="fa-solid fa-arrow-right"></i></div>
+                            <div class="flex-1 min-w-[95px] bg-white p-2.5 rounded-lg border border-slate-200 text-blue-700 shadow-sm">2. Xác thực</div>
+                            <div class="text-slate-400 font-bold hidden sm:block"><i class="fa-solid fa-arrow-right"></i></div>
+                            <div class="flex-1 min-w-[95px] bg-white p-2.5 rounded-lg border border-slate-200 text-blue-700 shadow-sm">3. Khai thác</div>
+                            <div class="text-slate-400 font-bold hidden sm:block"><i class="fa-solid fa-arrow-right"></i></div>
+                            <div class="flex-1 min-w-[95px] bg-white p-2.5 rounded-lg border border-slate-200 text-blue-700 shadow-sm">4. Giải pháp</div>
+                            <div class="text-slate-400 font-bold hidden sm:block"><i class="fa-solid fa-arrow-right"></i></div>
+                            <div class="flex-1 min-w-[95px] bg-white p-2.5 rounded-lg border border-slate-200 text-blue-700 shadow-sm">5. Demo & Chốt</div>
+                        </div>
+
+                        <div class="mt-3 text-xs text-slate-500 italic">Việc tuân thủ quy trình, đặc biệt là bước xác thực, không chỉ giúp tăng hiệu quả bán hàng mà còn đảm bảo đúng quy định của bộ phận kinh doanh - COC.</div>
+                    </div>
+
+                    <!-- Bước 1 -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm text-blue-800">BƯỚC 1: KẾT NỐI</h4>
+                            <span class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-600">15–30 giây</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Đây là giai đoạn tạo ấn tượng ban đầu với khách hàng, thường diễn ra trong 15–30 giây đầu tiên.</p>
+                        <div class="text-xs font-semibold text-slate-700">1.1. Các nhiệm vụ cần thực hiện: Chào hỏi khách hàng, giới thiệu rõ ràng bạn là ai, đến từ đâu, làm rõ mục đích cuộc gọi.</div>
+                        <div class="script-quote text-xs space-y-1">
+                            <div class="font-bold text-blue-900">
+                                <span>Ví dụ minh họa:</span>
+                            </div>
+                            <div id="sc-b1" class="text-slate-700">
+                                <p><strong>Chào hỏi:</strong> "Dạ em chào chị An/ Chị An ạ? Dạ cho em hỏi có phải chị An đang nghe máy đúng không ạ?"</p>
+                                <p><strong>Giới thiệu:</strong> "Em là X, chuyên viên tư vấn phần mềm quản lý bán hàng KiotViet."</p>
+                                <p><strong>Nêu mục đích:</strong> "Em nhận được thông tin chị đang quan tâm tìm hiểu phần mềm. Em gọi điện để tư vấn hỗ trợ chị sử dụng, chị đang tiện nghe máy chứ ạ?"</p>
+                            </div>
+                        </div>
+                        <div class="text-xs bg-amber-50 text-amber-900 p-2.5 rounded-lg border border-amber-200">
+                            <strong>Lưu ý:</strong> "Chuyên viên Telesales cần chuẩn bị trước thông tin khách hàng (tên, ngành hàng, khu vực…) để cá nhân hóa cuộc gọi. Điều này giúp thể hiện sự chuyên nghiệp và tăng khả năng khách hàng tiếp tục lắng nghe."
+                        </div>
+                    </div>
+
+                    <!-- Bước 2 -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm text-blue-800">BƯỚC 2: XÁC THỰC</h4>
+                            <span class="text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">Bắt buộc COC</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Bước xác thực cần thực hiện ngay sau khi kết nối thành công trong cuộc gọi đầu tiên để đảm bảo theo quy định của bộ phận kinh doanh.</p>
+                        <div class="script-quote text-xs space-y-1.5">
+                            <div class="font-bold text-blue-900">
+                                <span>Đặt 2 câu hỏi xác thực:</span>
+                            </div>
+                            <div id="sc-b2" class="text-slate-700">
+                                <p><strong>1. Câu hỏi xác thực tài khoản:</strong> "Trước đây, anh/chị đã từng tạo tài khoản và đã được bạn chuyên viên tư vấn nào bên em hỗ trợ chưa ạ?"</p>
+                                <p><strong>2. Câu hỏi xác thực nguồn:</strong> "Không biết anh/chị tìm hiểu KiotViet thông qua bạn bè giới thiệu hay tự tìm hiểu qua trang quảng cáo nào ạ?"</p>
+                            </div>
+                        </div>
+                        <div class="text-xs bg-slate-100 text-slate-600 p-2 rounded">
+                            <strong>Lưu ý:</strong> "Về cách xử lý trong từng tình huống, xem lại chương trình đào tạo về quy trình quy định."
+                        </div>
+                    </div>
+
+                    <!-- Bước 3 -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-sm text-blue-800">BƯỚC 3: KHAI THÁC THÔNG TIN VÀ NHU CẦU</h4>
+                        <div class="p-2.5 bg-blue-50/70 rounded-lg text-xs text-blue-900">
+                            <strong>Mục tiêu:</strong> Hiểu rõ tình trạng kinh doanh hiện tại; Xác định khó khăn và nhu cầu thực sự của khách hàng.
+                        </div>
+                        <div class="text-xs text-slate-700 space-y-1">
+                            <p><strong>3.1. Khai thác thông tin:</strong> Ngành hàng, mô hình kinh doanh, quy mô, kinh nghiệm/thâm niên, cách quản lý hiện tại, khó khăn đang gặp.</p>
+                            <div class="script-quote text-xs">
+                                <em>Ví dụ: "Mô hình bán tạp hóa em thấy có tới hàng nghìn mã hàng khác nhau, không biết hiện tại, anh/chị đang quản lý hàng hóa bằng công cụ gì vậy ạ?"</em>
+                            </div>
+                            <p class="text-slate-500 italic">Lưu ý: Ưu tiên câu hỏi mở, hỏi theo mạch hội thoại, không dồn dập, dẫn dắt câu hỏi tiếp theo.</p>
+                        </div>
+                        <div class="text-xs text-slate-700 space-y-2 pt-2 border-t border-slate-100">
+                            <p><strong>3.2. Khơi gợi nhu cầu:</strong> Mẫu câu: <em>"(Ngoài những khó khăn anh/chị đã chia sẻ) Khi tìm hiểu phần mềm, không biết anh chị mong muốn phần mềm đáp ứng nhu cầu gì cho anh chị ạ?"</em></p>
+                            
+                            <!-- NÚT BẤM XEM VÍ DỤ MINH HỌA HỘI THOẠI CHỊ TRANG -->
+                            <div class="pt-1">
+                                <button onclick="toggleDialogue()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors border border-blue-200">
+                                    <i class="fa-regular fa-comment-dots"></i>
+                                    <span id="dialogueToggleText">Xem ví dụ minh họa hội thoại (Chị Trang - Mỹ phẩm)</span>
+                                    <i id="dialogueToggleIcon" class="fa-solid fa-chevron-down text-[10px]"></i>
+                                </button>
+                                
+                                <div id="dialogueContainer" class="hidden mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div class="pb-1.5 mb-1.5 border-b border-slate-200">
+                                        <span class="font-bold text-xs text-slate-700">Hội thoại minh họa (Chị Trang - Mỹ phẩm):</span>
+                                    </div>
+                                    <div id="dialogue-trang" class="space-y-1.5 text-xs text-slate-600">
+                                        <p><strong>Chuyên viên:</strong> Để tư vấn kỹ nhất cho mình, chị Trang cho em hỏi thăm một chút thông tin cửa hàng mình chị nhé. Hiện chị đang kinh doanh mặt hàng gì vậy chị?</p>
+                                        <p><strong>Khách hàng:</strong> Ừm chị bán mỹ phẩm ở tiệm với bán trên facebook em ạ.</p>
+                                        <p><strong>Chuyên viên:</strong> Vậy mình kinh doanh lâu chưa chị?</p>
+                                        <p><strong>Khách hàng:</strong> Cũng tầm 7, 8 năm rồi đấy.</p>
+                                        <p><strong>Chuyên viên:</strong> Lâu năm trong nghề rồi chị ha, vậy chắc chị đông khách lắm chị nhỉ? Này chắc phải có mấy nhân viên phụ chị bán hàng mới xuể chị nhỉ?</p>
+                                        <p><strong>Khách hàng:</strong> Ừm cũng trộm vía, chị có 3 bạn nhân viên hộ chị, mà vẫn không xuể việc em ạ.</p>
+                                        <p><strong>Chuyên viên:</strong> Cửa hàng mình lớn đông nhân viên như vậy không biết chị Trang đang quản lý cửa hàng mình như thế nào vậy chị?</p>
+                                        <p><strong>Khách hàng:</strong> Chị có 1 bạn trực page với thu ngân bạn điền đơn vào file excel, còn 2 bạn còn lại vừa đóng hàng em ạ.</p>
+                                        <p><strong>Chuyên viên:</strong> Dạ, nếu chỉ có 1 bạn chuyên điền đơn như vậy có khi nào nhiều đơn quá mình bị lên đơn chậm hay sót đơn của khách không chị ha. Hay chị có thường gặp những khó khăn nào khi quản lý việc kinh doanh vậy ạ?</p>
+                                        <p><strong>Khách hàng:</strong> Ừm có khách quen nhắn chị mấy lần vì không thấy ship hàng, chị cũng lo nên đang tìm cách giải quyết, đợt rồi chị còn nhập mấy lô hàng mỹ phẩm mới nên chị cũng đang bù đầu nhập hàng đây.</p>
+                                        <p><strong>Chuyên viên:</strong> Vâng nhiều khách hàng của em kinh doanh mỹ phẩm chưa dùng phần mềm cũng khó khăn như chị kể. Đặc thù ngành mình các mã hàng rất nhiều, lại có hạn sử dụng nên quản lý excel vất lắm mà muốn theo dõi xuất nhập tồn hàng, kiểm hàng chính xác cũng mất rất nhiều thời gian.</p>
+                                        <p><strong>Khách hàng:</strong> Ừm đúng như vậy đấy.</p>
+                                        <p><strong>Chuyên viên:</strong> Dạ em hiểu 1 vài vấn đề nhức nhối của cửa hàng mình rồi chị Trang ạ. Ngoài những khó khăn chị kể với em ra khi tìm hiểu phần mềm chị mong muốn phần mềm đáp ứng thêm nhu cầu gì cho mình nữa không ạ?</p>
+                                        <p><strong>Khách hàng:</strong> Ban đầu chị chỉ muốn là quản lý hàng hóa thôi, mà em hỏi ra thì chị thấy mấy vấn đề kiểu date hạn, trùng đơn cũng quan trọng. À cho chị hỏi cái nợ bên cung cấp bên em có cập nhật được không? Vì chị không có kế toán ấy.</p>
+                                        <p><strong>Chuyên viên:</strong> Dạ có chị ạ. Nói đến nợ bên cung cấp thì chị có hay cho khách nợ không chị?</p>
+                                        <p><strong>Khách hàng:</strong> Có luôn em ạ vì chị cả bán buôn nên cũng có cho nợ với khách sỉ.</p>
+                                        <p><strong>Chuyên viên:</strong> Dạ vâng ạ vậy em nắm bắt được rồi ạ. Như em vừa được chị Trang chia sẻ hiện cửa hàng mình đang gặp vấn đề về quản lý hàng hóa theo lô date sản phẩm, quản lý đơn hàng, theo dõi công nợ khách hàng và nhà cung cấp ạ. Chị thấy em tóm tắt vậy đúng chưa ạ?</p>
+                                        <p><strong>Khách hàng:</strong> Ừ chuẩn rồi em.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bước 4 -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-2 text-xs text-slate-700">
+                        <h4 class="font-bold text-sm text-blue-800">BƯỚC 4: TƯ VẤN GIẢI PHÁP</h4>
+                        <p class="text-slate-600">Sales không nên đi ngay vào thao tác chi tiết (Demo) mà cần thể hiện giá trị sản phẩm trước qua 3 phần:</p>
+                        <p><strong>4.1. Xác nhận lại nhu cầu:</strong> "Như anh/chị vừa chia sẻ, em xin xác nhận là mình đang gặp khó khăn trong việc theo dõi tồn kho theo hạn sử dụng, quản lý công nợ và cũng muốn có thể quản lý từ xa, đúng không ạ?"</p>
+                        <p><strong>4.2. Khẳng định lợi ích:</strong> "Với những yêu cầu mà anh/chị mong đợi thì hiện phần mềm quản lý bán hàng KiotViet đều có thể đáp ứng được rất tốt ạ."</p>
+                        <p><strong>4.3. Trình bày lợi ích trọng tâm:</strong> "Phần mềm KiotViet có tính năng cảnh báo hết hàng tồn kho, khi hàng hóa của mình đạt tới giới hạn tồn, chị sẽ thấy ngay thông báo để có thể kịp thời nhập hàng ngay, không bị thất thoát doanh thu nếu khách mua mà hàng hết lúc nào chưa kịp nhập."</p>
+                        <p class="text-slate-500 italic">Tổng quan bước 4 giúp khách hàng hình dung giá trị phần mềm, gia tăng cơ hội thuyết phục khách demo tiếp theo.</p>
+                    </div>
+
+                    <!-- Bước 5 -->
+                    <div class="p-4 rounded-xl bg-white border border-slate-200 space-y-3 text-xs text-slate-700">
+                        <h4 class="font-bold text-sm text-blue-800">BƯỚC 5: DEMO VÀ CHỐT</h4>
+                        <div>
+                            <strong>5.1. Demo:</strong> "Để giúp anh/chị hình dung rõ hơn về lợi ích tính năng của phần mềm, anh/chị cho em ít phút để em hướng dẫn thao tác chi tiết cho anh/chị nhé!"
+                            <div class="text-slate-500 mt-1">Lưu ý: Khách lớn tuổi nên dùng từ "hướng dẫn thao tác mẫu"; Luôn sẵn sàng UltraViewer/TeamViewer; Hẹn lịch cụ thể; Tuyệt đối không để khách tự tìm hiểu.</div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-100">
+                            <strong>5.2. Chốt (Báo giá):</strong> Định hướng 1-2 gói phù hợp; Khuyến mại chỉ đưa khi khách đã hài lòng, đưa từ từ và nhấn mạnh thời hạn.
+                            <div class="script-quote text-xs my-2">
+                                <strong>Kịch bản khuyến mại:</strong> "Đợt này nhân dịp ngày đôi, KiotViet hỗ trợ cho các khách hàng mua gói 2 năm chuyên nghiệp sẽ được tặng máy in hóa đơn và máy quét mã vạch trị giá 2.990.000đ ạ. Chi phí gói này là 7.440.000đ nếu tính ra thì mình chỉ cần phải trả 4.450.000đ cho phần mềm 2 năm sử dụng. Em thử tính nhanh giúp chị thì mỗi tháng đâu đó chỉ có 190.000đ, mỗi ngày chỉ 6.000đ thôi, mà lại hỗ trợ chị toàn bộ các công việc theo dõi quản lý hàng ra hàng vào ở cửa hàng mình. Mức này thực sự rất hợp lý luôn. Gói này bên em sẽ khuyến mại đến hết 13/11 và cũng chỉ giới hạn số lượng khách, chị đăng ký luôn để hưởng luôn ưu đãi này nhé chị…"
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kỹ năng tạo mối quan hệ -->
+                    <div class="p-4 rounded-xl bg-gradient-to-r from-blue-50/60 to-indigo-50/60 border border-blue-200 space-y-2 text-xs">
+                        <div class="font-bold text-sm text-blue-900">KỸ NĂNG TẠO MỐI QUAN HỆ (Áp dụng xuyên suốt)</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="bg-white p-2.5 rounded border border-slate-200">
+                                <span class="font-bold text-blue-700">Hỏi thăm:</span> "Hiện tại, chị chỉ kinh doanh cửa hàng thôi hay vừa đi làm vừa tự kinh doanh ạ?"
+                            </div>
+                            <div class="bg-white p-2.5 rounded border border-slate-200">
+                                <span class="font-bold text-blue-700">Khen ngợi:</span> "Em thấy trà chanh hiện đang là mô hình kinh doanh rất hot đấy ạ, anh mở cửa hàng thời điểm này là quá chuẩn luôn."
+                            </div>
+                            <div class="bg-white p-2.5 rounded border border-slate-200">
+                                <span class="font-bold text-blue-700">Đồng cảm:</span> "Em cũng hay đi trà chanh nên em hiểu các cửa hàng đông khách thì chủ quán vất vả lắm ạ. Anh có đông nhân viên phụ không anh?"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 3: CẨM NANG NGÀNH HÀNG ================= -->
+            <div id="detail-cam-nang" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 border-l-4 border-l-emerald-600 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <h2 class="text-xl font-bold text-slate-800">3. CẨM NANG NGÀNH HÀNG</h2>
+                        <a href="https://sites.google.com/view/camnangkiotviet/trang-ch%E1%BB%A7" target="_blank" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 rounded-xl transition-colors w-fit">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Mở Trang Cẩm Nang
+                        </a>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Cẩm nang phân tích chuyên sâu các nghiệp vụ quản lý, khó khăn vận hành và giải pháp phù hợp cho hơn 20+ mô hình ngành hàng Retail (Mẹ & Bé, Thời trang, Mỹ phẩm, Tạp hóa, Điện máy...), F&B (Nhà hàng, Cafe, Canteen, Bar...), Salon & Khách sạn.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 4: KHAI THÁC & NHU CẦU ================= -->
+            <div id="detail-3h" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">4. KỸ NĂNG KHAI THÁC THÔNG TIN & KHƠI GỢI NHU CẦU</h2>
+                        <a href="https://daotao.kiotviet.com/course/dao-tao-ky-nang-khai-thac-thong-tin-and-khoi-goi-nhu-cau" target="_blank" class="text-xs font-bold text-blue-600 bg-blue-50 px-3.5 py-2 rounded-xl hover:bg-blue-100 w-fit">
+                            <i class="fa-solid fa-link"></i> Link khóa học
+                        </a>
+                    </div>
+
+                    <!-- Mục tiêu -->
+                    <div class="p-3.5 bg-emerald-50 rounded-xl text-xs md:text-sm text-slate-700 space-y-1.5">
+                        <div class="font-bold text-emerald-950 uppercase tracking-wider text-xs">Mục tiêu:</div>
+                        <ul class="space-y-1 pl-1">
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-600 mt-0.5 text-xs"></i> <span>Nhận diện các sai lầm phổ biến khi đặt câu hỏi khai thác</span></li>
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-600 mt-0.5 text-xs"></i> <span>Đặt câu hỏi có tiến trình để kết nối và duy trì tương tác;</span></li>
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-600 mt-0.5 text-xs"></i> <span>Phân biệt được nhu cầu và điểm đau</span></li>
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-emerald-600 mt-0.5 text-xs"></i> <span>Sử dụng cẩm nang ngành hàng để khơi gợi đúng đặc trưng.</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- 3 Sai lầm -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">I. 3 Sai lầm phổ biến</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600">1. Đặt câu hỏi quá chung chung:</span><br>
+                                Ví dụ "Anh/chị đang gặp khó khăn gì không?" khiến khách hàng lười suy nghĩ, ngại đúc kết và dễ im lặng hoặc báo bận.
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600">2. Lạm dụng câu hỏi đóng, câu hỏi mang tính xác nhận:</span><br>
+                                Ví dụ "Shop vẫn đang ghi sổ đúng không chị?" làm khách chỉ trả lời "Có/Không" rồi kết thúc.
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <span class="font-bold text-rose-600">3. Hỏi dồn dập như hỏi cung:</span><br>
+                                Liên tục đặt các câu hỏi thu thập thông tin một cách máy móc tạo tâm lý phòng thủ, khó chịu cho chủ shop.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tiến trình 3H -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">II. Tiến Trình Đặt Câu Hỏi 3H</h4>
+                        <p class="text-xs text-slate-500 italic">Đây là tiến trình dẫn dắt tâm lý giúp khách hàng tự nhận thức vấn đề và bộc lộ nhu cầu một cách tự nhiên.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-blue-200">
+                                <div class="font-bold text-blue-700">H1 - Hiện trạng</div>
+                                <p class="text-slate-600 mt-0.5">Tìm hiểu cách thức khách hàng đang vận hành kinh doanh. (Nguyên tắc: Khách quan - Không đánh giá - Không phán xét).</p>
+                                <div class="script-quote text-xs mt-2">"Thường lúc đông khách, các bạn nhân viên sẽ ghi sổ tay hay lưu luôn vào file Excel hả chị? / Chị theo dõi hàng hóa nhập vào bán ra mỗi ngày bằng cách nào ạ?"</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-amber-200">
+                                <div class="font-bold text-amber-700">H2 - Hạn chế</div>
+                                <p class="text-slate-600 mt-0.5">Khơi gợi để khách hàng tự nói ra những bất tiện, khó khăn với phương pháp hiện tại.</p>
+                                <div class="script-quote text-xs mt-2">"Ghi sổ lúc đông khách như thế thì cuối ngày chốt ca, mình có hay bị lệch lai hay mất thời gian dò lại từng dòng không ạ?"</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-rose-200">
+                                <div class="font-bold text-rose-700">H3 - Hậu quả</div>
+                                <p class="text-slate-600 mt-0.5">Quy đổi các hạn chế (H2) ra sự thất thoát về Tiền bạc và Thời gian tạo tính cấp bách cần giải pháp.</p>
+                                <div class="script-quote text-xs mt-2">"Cứ mỗi ngày lệch vài chục ngàn hoặc rớt 2-3 món đồ là đi tong tiền triệu tiền lãi, chưa kể chị lại mất thời gian buổi tối dò sổ thay vì nghỉ ngơi."</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhu cầu vs Điểm đau -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">III. Phân Biệt Nhu Cầu và Điểm Đau</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-blue-700">Nhu cầu (Phần nổi):</strong>
+                                <p class="text-slate-600">Là những gì khách hàng trực tiếp nói ra, thường là một giải pháp hoặc tính năng bề mặt</p>
+                                <p class="text-slate-500 font-semibold italic pt-0.5">VD: "Anh cần phần mềm quản lý kho chính xác".</p>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-rose-700">Điểm đau (Phần chìm):</strong>
+                                <p class="text-slate-600">Là tổn thất ẩn sâu đằng sau nhu cầu, luôn gắn liền với Cảm xúc (căng thẳng, mệt mỏi) và Tài chính (mất tiền, lãng phí thời gian)</p>
+                                <p class="text-slate-500 font-semibold italic pt-0.5">VD: Vừa mất trắng thùng sữa vài triệu do hết hạn -> xót ruột, tức giận vì mất tiền oan.</p>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-blue-50 text-blue-900 rounded-lg text-xs font-semibold">
+                            Nguyên tắc cốt lõi: Khách hàng chi tiền để giải quyết Điểm đau, không phải để mua tính năng. Cần xoáy sâu vào điểm đau để chứng minh phần mềm là khoản đầu tư bảo vệ tài sản.
+                        </div>
+                    </div>
+
+                    <!-- Ứng dụng ngành hàng -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">IV. Ứng Dụng Cẩm Nang Ngành Hàng Cùng Tiến Trình 3H</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-blue-700">Ngành Thời trang:</strong>
+                                <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-600">
+                                    <li>Đặc thù: Quản lý theo Size, Màu sắc, vòng đời sản phẩm ngắn.</li>
+                                    <li>Điểm đau: Ôm hàng tồn, giam vốn.</li>
+                                    <li>Giải pháp KiotViet kết nối: Tính năng quản lý hàng hóa theo thuộc tính và cảnh báo tồn kho.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-orange-700">Ngành F&B (Nhà hàng/Cafe):</strong>
+                                <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-600">
+                                    <li>Đặc thù: Phục vụ giờ cao điểm, kiểm soát định mức nguyên vật liệu.</li>
+                                    <li>Điểm đau: Ghi sai order -> khách bực bội bỏ đi; sai định mức -> đổ bỏ nguyên liệu, thất thoát lợi nhuận.</li>
+                                    <li>Giải pháp KiotViet kết nối: Tính năng order qua thiết bị (Tablet/Điện thoại) và quản lý định mức nguyên vật liệu.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 5: THUYẾT PHỤC & XỬ LÝ TỪ CHỐI ================= -->
+            <div id="detail-tu-choi" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">5. KỸ NĂNG THUYẾT PHỤC VÀ XỬ LÝ TỪ CHỐI</h2>
+                        <a href="https://daotao.kiotviet.com/course/dao-tao-ky-nang-thuyet-phuc-and-xu-ly-tu-choi" target="_blank" class="text-xs font-bold text-blue-600 bg-blue-50 px-3.5 py-2 rounded-xl hover:bg-blue-100 w-fit">
+                            <i class="fa-solid fa-link"></i> Link khóa học
+                        </a>
+                    </div>
+
+                    <!-- Mục tiêu đồng đều size chữ -->
+                    <div class="p-3.5 bg-rose-50 text-rose-950 rounded-xl text-xs md:text-sm space-y-1.5">
+                        <div class="font-bold text-rose-950 uppercase tracking-wider text-xs">Mục tiêu:</div>
+                        <ul class="space-y-1 pl-1 text-slate-700">
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-rose-600 mt-0.5 text-xs"></i> <span>Xử lý từ chối của khách hàng theo tiến trình 3 bước</span></li>
+                            <li class="flex items-start gap-1.5"><i class="fa-solid fa-check text-rose-600 mt-0.5 text-xs"></i> <span>Sẵn sàng xử lý 6 lý do thường gặp.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1">
+                        <div class="font-bold text-sm text-slate-800">I. Tư Duy Đúng Về Lời Từ Chối</div>
+                        <p>• Từ chối không phải là dấu chấm hết: Đó là lúc cuộc thương lượng thực sự bắt đầu.</p>
+                        <p>• Từ chối là dấu hiệu khách hàng đang cân nhắc: Khách còn nói nghĩa là còn quan tâm, còn thắc mắc, và cần thêm niềm tin. Khách im lặng mới là mất cơ hội.</p>
+                        <p>• Bản chất: Khách hàng không từ chối người bán, họ chỉ đang từ chối một phương án chưa phù hợp. Mỗi lý do đưa ra là một yêu cầu ngầm về một giải pháp tốt hơn.</p>
+                    </div>
+
+                    <!-- Quy trình 3 bước -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">II. Quy Trình 3 Bước Xử Lý Từ Chối Hiệu Quả</h4>
+                        <p class="text-xs text-slate-500 italic">Thay vì phản xạ tự nhiên là vội vã phản bác và tranh luận (gây ra phản ứng đối đầu), hãy áp dụng quy trình 3 bước:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <div class="font-bold text-blue-700">Bước 1: Tiếp nhận (Hạ hàng rào phòng thủ)</div>
+                                <p class="text-slate-600">Lấy lại thế chủ động, thể hiện sự đồng cảm, tôn trọng để khách hàng thấy bạn đang đứng về phía họ. Lắng nghe trọn vẹn, tuyệt đối không ngắt lời. Sử dụng từ đệm ("Dạ...", "À...").</p>
+                                <div class="script-quote text-xs">Ví dụ: "Em hiểu băn khoăn của anh/chị ạ", "Em hiểu mình đang cần cân đối lại chi phí."</div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <div class="font-bold text-blue-700">Bước 2: Hỏi sâu (Làm rõ nguyên nhân thực sự)</div>
+                                <p class="text-slate-600">Không tin ngay vào lý do bề nổi, dùng câu hỏi để tìm ra "nút thắt" hoặc nỗi lo thực sự ẩn giấu bên trong.</p>
+                                <div class="script-quote text-xs">
+                                    - "Chị thấy giá cao so với bên nào, hay đang chưa khớp với ngân sách dự kiến của mình ạ?"<br>
+                                    - "Ngoài vấn đề về giá, anh/chị có còn lo lắng gì về cách vận hành mới không ạ?"
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <div class="font-bold text-blue-700">Bước 3: Đưa giải pháp (Lập luận sắc bén)</div>
+                                <p class="text-slate-600">Lựa chọn giải pháp phù hợp với "nút thắt" vừa tìm được và chứng minh bằng con số, dẫn chứng thực tế.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6 Lý do -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">III. Hướng Xử Lý 6 Lý Do Từ Chối Thường Gặp</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">Thiếu tính năng:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Xác định mức độ cấp thiết (sống còn hay "có thì tốt").</li>
+                                    <li>Nhấn mạnh ưu điểm cốt lõi của KiotViet giải quyết bài toán hiện tại.</li>
+                                    <li>Đề xuất giải pháp "đường vòng" (tổ hợp thao tác thay thế) hoặc ghi nhận chân thành để gửi đội Phát triển sản phẩm.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">So sánh với đối thủ:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Hỏi thăm mức độ tìm hiểu của khách về đối thủ (nếu chưa chốt -> vẫn còn lấn cấn).</li>
+                                    <li>Xoáy sâu vào thế mạnh độc tôn của KiotViet: Thương hiệu, độ ổn định server, và đặc biệt là hệ thống 3 kênh chăm sóc khách hàng sau bán.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">Giá cao / Không đủ ngân sách:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Sử dụng kỹ thuật "Chia nhỏ chi phí": Chia theo ngày/tháng (chỉ bằng cốc trà đá, tiền mạng...) hoặc quy đổi ra giá trị sản phẩm khách đang bán.</li>
+                                    <li>So sánh phí phần mềm với số tiền thất thoát mỗi ngày do quản lý thủ công (Nhấn mạnh "chi phí cơ hội" nào lớn hơn).</li>
+                                    <li><em>Lưu ý:</em> Xin và tung Voucher chỉ là "chiêu cuối" để thúc đẩy ra quyết định khi khách thực sự khó khăn tài chính, không tung ra quá sớm.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">Muốn hỏi ý kiến người thân/người đồng kinh doanh:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Tìm hiểu xem họ cần hỏi về Giá hay Tính năng.</li>
+                                    <li>Chủ động đề xuất một buổi hẹn tư vấn trực tiếp có mặt cả 2 người, tránh để khách tự truyền đạt lại gây "tam sao thất bản" hoặc bị bàn lùi.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">Chưa thấy cần thiết / Dùng sổ sách vẫn ổn:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Không bán phần mềm, bán "sự tối ưu kiểm soát".</li>
+                                    <li>Khơi gợi "điểm đau" và nhấn mạnh hậu quả của hiện trạng (như thất thoát hàng, nhầm lẫn tiền bạc) để làm nổi bật sự cấp thiết phải thay đổi.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1">
+                                <strong class="text-slate-800">Sợ công nghệ phức tạp / Sợ khó dùng:</strong>
+                                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                                    <li>Khẳng định: "Thao tác trên KiotViet dễ hơn ghi sổ".</li>
+                                    <li>Đưa dẫn chứng: Khách hàng lớn tuổi vẫn dùng tốt sau 15 phút. So sánh việc dùng KiotViet dễ như lướt Facebook, dùng Smartphone.</li>
+                                    <li>Cam kết hỗ trợ 1-1 đồng hành cho đến khi khách thành thạo.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 6: 3 GIAI ĐOẠN & TIPS GIÁ ================= -->
+            <div id="detail-tips-gia" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="border-b border-slate-200 pb-3">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">6. 3 GIAI ĐOẠN TƯ VẤN & TIPS TƯ VẤN GIÁ</h2>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800">1. Quy trình 3 giai đoạn tư vấn</h4>
+                        <p class="text-xs text-slate-500 italic">Quy trình tư vấn không cố định về số lượng cuộc gọi nhưng luôn phải đảm bảo đi qua 3 giai đoạn cốt lõi:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-blue-700">Giai đoạn 1: Tiếp cận - Giải pháp & Tư vấn giá:</strong>
+                                <ul class="list-disc list-inside mt-1 space-y-1 text-slate-600">
+                                    <li>Khai thác thông tin cơ bản và xác định cụ thể mong muốn/vấn đề của khách hàng.</li>
+                                    <li>Trình bày giải pháp đúng nhu cầu và demo tính năng dựa trên giải pháp đó.</li>
+                                    <li>Báo giá sau khi đã giải quyết hết nhu cầu và đặt lịch hẹn tiếp theo nếu chưa chốt được.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-blue-700">Giai đoạn 2: Đánh giá và duy trì nhu cầu:</strong>
+                                <ul class="list-disc list-inside mt-1 space-y-1 text-slate-600">
+                                    <li>Nhắc lại lịch hẹn và mục đích cuộc gọi đã thống nhất để khách hàng thoải mái.</li>
+                                    <li>Đo lường nhu cầu dựa trên phản hồi của khách.</li>
+                                    <li>Khai thác lý do từ chối (nếu có) và thực hiện thuyết phục.</li>
+                                </ul>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200">
+                                <strong class="text-blue-700">Giai đoạn 3: Chốt hợp đồng:</strong>
+                                <ul class="list-disc list-inside mt-1 space-y-1 text-slate-600">
+                                    <li>Xác nhận lại việc giải quyết hết các vấn đề và nhắc lại báo giá.</li>
+                                    <li>Chủ động đưa ra quy trình thanh toán và chốt thời hạn (deadline) ưu đãi.</li>
+                                    <li>Trấn an khách hàng sau khi hoàn tất hợp đồng.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3 Căn cứ báo giá dạng 1,2,3 -->
+                    <div class="space-y-2 pt-2 border-t border-slate-200 text-xs">
+                        <h4 class="font-bold text-sm text-slate-800">2. Nguyên tắc tư vấn giá và lựa chọn gói sản phẩm</h4>
+                        <div class="p-3.5 bg-blue-50 text-blue-900 rounded-xl space-y-1.5">
+                            <div class="font-bold">Việc báo giá cần dựa trên 3 căn cứ:</div>
+                            <ol class="list-decimal list-inside space-y-1 pl-1 text-slate-700 font-medium">
+                                <li>Nhu cầu & vấn đề</li>
+                                <li>Quy mô, khu vực, ngành hàng</li>
+                                <li>Mức độ quan tâm của khách hàng.</li>
+                            </ol>
+                        </div>
+                        <div class="p-3 bg-white rounded-xl border border-slate-200 space-y-1.5 text-slate-700">
+                            <strong>5 nguyên tắc tư vấn giá:</strong>
+                            <ol class="list-decimal list-inside space-y-1">
+                                <li>Giai đoạn đầu chỉ báo giá niêm yết (có thể kèm phần cứng).</li>
+                                <li>Chỉ tập trung phân tích gói muốn bán, tránh đưa quá nhiều con số khiến khách hàng khó nhớ.</li>
+                                <li>Luôn thăm dò phản ứng của khách sau mỗi lần đưa ưu đãi.</li>
+                                <li>Khuyến mãi chỉ là công cụ giúp khách quyết định nhanh hơn, không phải lý do duy nhất để mua.</li>
+                                <li>Luôn cài cắm thông điệp hợp lý kèm deadline hoặc số lượng giới hạn khi đưa khuyến mãi.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW CHI TIẾT 7: XÂY DỰNG NGUỒN KHGT ================= -->
+            <div id="detail-khgt" class="content-view hidden fade-in space-y-5">
+                <button onclick="switchView('view-programs-summary')" class="text-xs text-blue-600 hover:underline inline-flex items-center gap-1.5 font-bold mb-1">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại danh mục chương trình
+                </button>
+                <div class="glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="border-b border-slate-200 pb-3">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">7. XÂY DỰNG NGUỒN KHGT</h2>
+                    </div>
+
+                    <div class="p-3 bg-emerald-50 rounded-xl text-xs space-y-1">
+                        <strong>Mục tiêu khóa học giúp nhân viên có thể:</strong> Hiểu được mấu chốt để có nguồn KHGT; Nhận diện nguyên nhân khách không giới thiệu; Thực hiện được quy trình xây nguồn khách hàng giới thiệu. (Hình thức: Đào tạo trực tiếp).
+                    </div>
+
+                    <!-- Bảng Nguyên nhân -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">Nguyên nhân không có nguồn KHGT</h4>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                        <th class="py-2.5 px-3">Nguyên nhân</th>
+                                        <th class="py-2.5 px-3">Biểu hiện của Sale</th>
+                                        <th class="py-2.5 px-3">Cảm nhận của khách hàng</th>
+                                        <th class="py-2.5 px-3">Hậu quả đối với Sales</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white leading-relaxed">
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-slate-800 align-top">Thiếu chăm sóc sau bán</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Không hỏi thăm sau khi khách cài đặt / sử dụng phần mềm.<br>
+                                            Không chủ động kiểm tra xem khách có dùng hiệu quả không.<br>
+                                            Chỉ liên hệ khi có vấn đề phát sinh hoặc khi cần bán thêm.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Cảm giác “mua xong là xong”, không được quan tâm.<br>
+                                            Mất niềm tin vào mức độ hỗ trợ của nhân viên.<br>
+                                            Không có động lực giới thiệu người quen.<br>
+                                            Khách không dùng được PM nên khó chịu, chuyển sang dùng PM khác.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-rose-600 font-semibold align-top">Mất cơ hội mở rộng nguồn KHGT.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-slate-800 align-top">Chưa tạo được ấn tượng và lòng tin ban đầu</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Giới thiệu sản phẩm máy móc, thiếu câu chuyện hoặc trải nghiệm thực tế.<br>
+                                            Không thể hiện sự am hiểu ngành nghề của khách hàng.<br>
+                                            Không lắng nghe đủ nhu cầu của khách, chỉ tập trung chốt đơn.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Cảm thấy nhân viên “bán hàng” hơn là “tư vấn”.<br>
+                                            Không tin tưởng để chia sẻ sâu hoặc giới thiệu bạn bè.<br>
+                                            Ấn tượng ban đầu về sale mờ nhạt.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-rose-600 font-semibold align-top">
+                                            Khó tạo sự khác biệt với các telesale khác.<br>
+                                            Không xây được hình ảnh chuyên nghiệp trong mắt khách hàng.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-semibold text-slate-800 align-top">Không chủ động duy trì và phát triển mối quan hệ</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Không tương tác với khách qua Zalo / Facebook / Fanpage.<br>
+                                            Không cập nhật tính năng mới, chương trình ưu đãi cho khách cũ.<br>
+                                            Không duy trì nhắc nhớ, tin nhắn cảm ơn, chia sẻ hữu ích.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Cảm giác bị “bỏ rơi” sau bán hàng.<br>
+                                            Quên mất chuyên viên đã từng hỗ trợ mình.<br>
+                                            Không có lý do để nhắc đến hoặc giới thiệu với người khác.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-rose-600 font-semibold align-top">
+                                            KH có giới thiệu nhưng sale khác tiếp cận.<br>
+                                            Mất thiện cảm từ khách hàng cũ.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bảng 4G -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-sm text-slate-800">Quy trình 4G xây nguồn KHGT</h4>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-blue-50 text-blue-900 font-bold border-b border-blue-200">
+                                        <th class="py-2.5 px-3 w-28">Bước</th>
+                                        <th class="py-2.5 px-3 w-40">Mục đích</th>
+                                        <th class="py-2.5 px-3">Cách thực hiện</th>
+                                        <th class="py-2.5 px-3 w-44">Kết quả mong đợi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white leading-relaxed">
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-bold text-blue-700 align-top">1. Gây ấn tượng</td>
+                                        <td class="py-2.5 px-3 text-slate-700 align-top">Tạo thiện cảm và lòng tin ngay từ ban đầu</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Tự tin trong lời nói, thân thiện khi hỗ trợ, am hiểu sâu nghiệp vụ.<br>
+                                            Lắng nghe thật sự để hiểu đúng nhu cầu, ghi nhớ câu chuyện của khách.<br>
+                                            Chia sẻ bài học thực tế về kinh nghiệm quản lý từ khách hàng cũ.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-emerald-700 font-semibold align-top">Khách hàng nhớ và tin tưởng chuyên viên tư vấn</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-bold text-blue-700 align-top">2. Giữ kết nối</td>
+                                        <td class="py-2.5 px-3 text-slate-700 align-top">Duy trì liên hệ và sự hài lòng sau khi bán hàng</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Hỗ trợ cài đặt nhanh chóng, đảm bảo khách sử dụng trơn tru.<br>
+                                            Sau khi ký hđ, trong 1 tháng tiếp theo phải giữ tần suất tương tác liên tục.<br>
+                                            Ghi nhận phản hồi của khách, xử lý nhanh mọi vướng mắc.<br>
+                                            Ghi chú lịch sử trao đổi và duy trì liên hệ qua Zalo/Facebook.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-emerald-700 font-semibold align-top">Khách hàng thấy được sự quan tâm thật lòng và chu đáo của sale.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-bold text-blue-700 align-top">3. Gia tăng giá trị</td>
+                                        <td class="py-2.5 px-3 text-slate-700 align-top">Cho khách hàng thêm giá trị ngoài dịch vụ sản phẩm</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Cập nhật tính năng mới, ưu đãi mới phù hợp nhu cầu khách.<br>
+                                            Share bài quảng cáo, hỗ trợ truyền thông cho khách, quay video review tặng khách.<br>
+                                            Kết nối khách hàng với các đối tác sỉ lẻ/khách hàng khác.<br>
+                                            Giúp khách “có lời” khi quen mình.<br>
+                                            Gửi lời chúc dịp đặc biệt (sinh nhật, khai trương, lễ tết).
+                                        </td>
+                                        <td class="py-2.5 px-3 text-emerald-700 font-semibold align-top">Khách thấy được thêm giá trị, cảm thấy “quen bạn là có lợi”</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-bold text-blue-700 align-top">4. Giới thiệu tự nhiên</td>
+                                        <td class="py-2.5 px-3 text-slate-700 align-top">Chuyển sự hài lòng quý mến thành hành động giới thiệu</td>
+                                        <td class="py-2.5 px-3 text-slate-600 align-top">
+                                            Gợi ý khéo: “Anh có bạn bè cũng đang kinh doanh như mình, em có thể hỗ trợ được nha.”<br>
+                                            Giới thiệu chính sách thưởng khi giới thiệu khách mới.<br>
+                                            Cảm ơn và tri ân sau mỗi lượt giới thiệu.
+                                        </td>
+                                        <td class="py-2.5 px-3 text-emerald-700 font-semibold align-top">Khách hàng sẵn lòng giới thiệu sản phẩm và sale cho bạn bè, người thân</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Minh họa 4G chị Trang -->
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3 text-xs md:text-sm">
+                        <!-- Đặc điểm -->
+                        <div class="p-3 bg-white rounded-lg border border-slate-200 text-slate-700 space-y-1">
+                            <div class="font-bold text-slate-800">Đặc điểm:</div>
+                            <p>Quản lý tồn kho thủ công rắc rối, tốn thời gian hay sai sót</p>
+                            <p>Bán cả ở cửa hàng và online qua zalo/facebook nhưng đang lên đơn và theo dõi ship thủ công</p>
+                            <p>Có 1 nhân viên phụ bán.</p>
+                        </div>
+
+                        <!-- 4 Bước Triển Khai -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                            <!-- 1. GÂY ẤN TƯỢNG -->
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="font-bold text-blue-700 text-xs uppercase tracking-wide">1. GÂY ẤN TƯỢNG:</div>
+                                <p class="text-slate-700 leading-relaxed">Khi tư vấn, chuyên viên chia sẻ hiểu biết về quản lý mẹ & bé (tồn kho sữa, bỉm, combo).</p>
+                                <p class="text-slate-600 leading-relaxed">Giới thiệu thành công từ Shop Suboi Cái Răng làm web đặt hàng 3 ngày bán thêm đơn mà đỡ sai sót, giảm 80% thời gian kiểm hàng.</p>
+                            </div>
+
+                            <!-- 2. GIỮ KẾT NỐI -->
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="font-bold text-blue-700 text-xs uppercase tracking-wide">2. GIỮ KẾT NỐI:</div>
+                                <p class="text-slate-700 leading-relaxed">Sau ký hợp đồng chủ động nhắn: "Chị Trang ơi hôm nay chị có thử nhập đơn mới chưa ạ? Nếu có gì chưa quen em hỗ trợ ngay nhé."</p>
+                                <p class="text-slate-600 leading-relaxed">Kết bạn Zalo, gửi video tính năng mới.</p>
+                            </div>
+
+                            <!-- 3. GIA TĂNG GIÁ TRỊ -->
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="font-bold text-blue-700 text-xs uppercase tracking-wide">3. GIA TĂNG GIÁ TRỊ:</div>
+                                <div class="text-slate-700 space-y-0.5 leading-relaxed">
+                                    <p>Báo tính năng đa kênh livestream</p>
+                                    <p>Share bài shop tag tên khách hàng</p>
+                                    <p>Đánh giá 5* Google Map.</p>
+                                    <p>Giới thiệu bạn qua mua hàng ủng hộ</p>
+                                    <p>Giới thiệu mối sỉ lấy hàng ở Sài Gòn.</p>
+                                </div>
+                            </div>
+
+                            <!-- 4. GIỚI THIỆU TỰ NHIÊN -->
+                            <div class="p-3.5 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="font-bold text-blue-700 text-xs uppercase tracking-wide">4. GIỚI THIỆU TỰ NHIÊN:</div>
+                                <p class="text-slate-700 leading-relaxed">Nhẹ nhàng gợi ý: "Chị Trang ơi nếu bạn chị nào bán đồ mẹ bé như chị em rất mong chị giới thiệu giúp nhoa. Bên em đang có chính sách tặng tiền mặt 500k á chị ơi."</p>
+                                <p class="text-slate-600 leading-relaxed">Gửi lời cảm ơn sau khi nhận lượt giới thiệu.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= VIEW 4: PHẦN 3 - TRÌNH BÀY LẠI ================= -->
+            <div id="view-vai-tro" class="content-view hidden fade-in space-y-5">
+                <div class="glass-panel rounded-2xl p-6 border-l-4 border-l-purple-600 space-y-5">
+                    <div class="border-b border-slate-200 pb-3">
+                        <h2 class="text-xl lg:text-2xl font-extrabold text-slate-800">PHẦN 3: PHỐI HỢP</h2>
+                    </div>
+
+                    <!-- 2 Chương trình mới -->
+                    <div class="space-y-2 text-xs md:text-sm text-slate-700">
+                        <p class="font-bold text-slate-800">Xây dựng và triển khai 2 chương trình mới</p>
+                        <ol class="list-decimal list-inside pl-1 space-y-1 text-slate-700 font-medium">
+                            <li>Kỹ năng tư vấn giải pháp và Chốt sale hiệu quả,</li>
+                            <li>Kỹ năng phân bổ thời gian chăm sóc khách hàng theo mức độ tiềm năng</li>
+                        </ol>
+                    </div>
+
+                    <!-- 3 Nhiệm vụ cụ thể -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <div class="font-bold text-slate-800 text-sm mb-3">Nhiệm vụ cụ thể :</div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">1</div>
+                                <div class="font-bold text-slate-800">Đóng gói nội dung đào tạo</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">Đóng góp kinh nghiệm, trải nghiệm thực tế cùng LnD đóng gói biên tập nội dung lý thuyết + bài tập thực hành.</p>
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">2</div>
+                                <div class="font-bold text-slate-800">Đứng lớp</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">Đứng lớp chia sẻ/hướng dẫn với nhân viên kinh doanh mới (LnD cùng tham gia điều phối).</p>
+                            </div>
+                            <div class="p-4 bg-white rounded-xl border border-slate-200 space-y-1.5 shadow-sm">
+                                <div class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs">3</div>
+                                <div class="font-bold text-slate-800">Hướng dẫn & Phản hồi</div>
+                                <p class="text-slate-600 text-xs leading-relaxed">Trực tiếp hướng dẫn thực hành và phản hồi thực hành đánh giá tại lớp.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification Copy -->
+    <div id="copyToast" class="fixed bottom-6 right-6 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl opacity-0 transition-opacity duration-200 pointer-events-none flex items-center gap-2 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span>Đã sao chép nội dung vào khay nhớ tạm!</span>
+    </div>
+
+    <!-- JavaScript Controller -->
+    <script>
+        // 1. Hệ thống chuyển đổi View linh hoạt (SPA Switcher)
+        const allViews = [
+            'view-roadmap',
+            'view-programs-summary',
+            'detail-coc-crm',
+            'detail-call-script',
+            'detail-cam-nang',
+            'detail-3h',
+            'detail-tu-choi',
+            'detail-tips-gia',
+            'detail-khgt',
+            'view-vai-tro'
+        ];
+
+        function switchView(targetViewId) {
+            allViews.forEach(viewId => {
+                const el = document.getElementById(viewId);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activeView = document.getElementById(targetViewId);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            const navMap = {
+                'view-roadmap': 'nav-roadmap',
+                'view-programs-summary': 'nav-programs-summary',
+                'detail-coc-crm': 'nav-coc-crm',
+                'detail-call-script': 'nav-call-script',
+                'detail-cam-nang': 'nav-cam-nang',
+                'detail-3h': 'nav-3h',
+                'detail-tu-choi': 'nav-tu-choi',
+                'detail-tips-gia': 'nav-tips-gia',
+                'detail-khgt': 'nav-khgt',
+                'view-vai-tro': 'nav-vai-tro'
+            };
+
+            const activeNavBtn = document.getElementById(navMap[targetViewId]);
+            if (activeNavBtn) {
+                activeNavBtn.classList.add('active');
+            }
+
+            if (window.innerWidth < 1024) {
+                toggleSidebar(false);
+            }
+        }
+
+        // 2. Ẩn/Hiện Hội thoại minh họa Chị Trang
+        function toggleDialogue() {
+            const container = document.getElementById('dialogueContainer');
+            const icon = document.getElementById('dialogueToggleIcon');
+            const text = document.getElementById('dialogueToggleText');
+            if (!container) return;
+            
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+                text.innerText = 'Ẩn ví dụ minh họa hội thoại (Chị Trang - Mỹ phẩm)';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                container.classList.add('hidden');
+                text.innerText = 'Xem ví dụ minh họa hội thoại (Chị Trang - Mỹ phẩm)';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        }
+
+        // 3. Sidebar Mobile Toggle
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const openBtn = document.getElementById('mobileSidebarToggle');
+        const closeBtn = document.getElementById('closeSidebar');
+
+        function toggleSidebar(open) {
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
+        if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
+        if (overlay) overlay.addEventListener('click', () => toggleSidebar(false));
+
+        // 3b. Desktop Hide/Show Sidebar & Zoom Full Màn Hình
+        function toggleDesktopSidebar() {
+            const root = document.documentElement;
+            const btn = document.getElementById('desktopSidebarToggle');
+            const icon = document.getElementById('desktopSidebarIcon');
+
+            const isFullscreen = root.classList.toggle('fullscreen-mode');
+
+            if (isFullscreen) {
+                icon.classList.remove('fa-angles-left');
+                icon.classList.add('fa-angles-right');
+                btn.title = 'Hiện thanh sidebar';
+                btn.classList.remove('text-slate-600', 'bg-slate-100', 'border-slate-200');
+                btn.classList.add('text-blue-700', 'bg-blue-50', 'border-blue-200');
+            } else {
+                icon.classList.remove('fa-angles-right');
+                icon.classList.add('fa-angles-left');
+                btn.title = 'Ẩn thanh sidebar & phóng to toàn màn hình';
+                btn.classList.remove('text-blue-700', 'bg-blue-50', 'border-blue-200');
+                btn.classList.add('text-slate-600', 'bg-slate-100', 'border-slate-200');
+            }
+        }
+
+        // 4. Sao chép kịch bản 1-chạm
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            navigator.clipboard.writeText(el.innerText).then(() => {
+                const toast = document.getElementById('copyToast');
+                toast.classList.remove('opacity-0');
+                setTimeout(() => toast.classList.add('opacity-0'), 2000);
+            });
+        }
+
+        // 5. Tìm kiếm nhanh chương trình
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearch');
+
+        const searchKeywords = [
+            { query: ['coc', 'crm', 'quy định', 'quản lý khách hàng', 'lead'], view: 'detail-coc-crm' },
+            { query: ['kịch bản', 'call script', 'cuộc gọi', 'kết nối', 'xác thực', 'chị trang', 'mỹ phẩm', 'demo'], view: 'detail-call-script' },
+            { query: ['cẩm nang', 'ngành hàng', 'retail', 'fnb', 'salon', 'khách sạn'], view: 'detail-cam-nang' },
+            { query: ['3h', 'khai thác', 'nhu cầu', 'điểm đau', 'hiện trạng', 'hạn chế', 'hậu quả'], view: 'detail-3h' },
+            { query: ['từ chối', 'thuyết phục', 'giá cao', 'đối thủ', 'ngân sách', 'tính năng'], view: 'detail-tu-choi' },
+            { query: ['giá', 'báo giá', '3 giai đoạn', 'ưu đãi', 'khuyến mại'], view: 'detail-tips-gia' },
+            { query: ['khgt', '4g', 'giới thiệu', 'sau bán', 'mẹ và bé', 'cần thơ'], view: 'detail-khgt' },
+            { query: ['phối hợp', 'coacher', 'lnd', 'vai trò', 'nhiệm vụ'], view: 'view-vai-tro' },
+            { query: ['lộ trình', 'tổng quan', 'thử việc', 'chính thức'], view: 'view-roadmap' }
+        ];
+
+        searchInput.addEventListener('input', function() {
+            const val = this.value.trim().toLowerCase();
+            if (val.length > 0) {
+                clearBtn.classList.remove('hidden');
+                for (const item of searchKeywords) {
+                    if (item.query.some(q => val.includes(q))) {
+                        switchView(item.view);
+                        break;
+                    }
+                }
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        });
+
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            switchView('view-roadmap');
+        });
+    </script>
+</body>
+</html>
