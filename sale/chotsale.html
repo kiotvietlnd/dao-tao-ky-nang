@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kỹ năng Tư vấn giải pháp & Chốt Sale</title>
+    
+    <!-- Fonts: Inter is primary -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#1e3a8a',
+                            orange: '#f97316',
+                            sky: '#e0f2fe',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif !important; }
+
+        /* 5D Animated Gradient Background */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #e0f2fe, #bae6fd, #fed7aa, #ffedd5, #e0e7ff);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Orbs for 5D Depth */
+        .orb-1 {
+            position: absolute; top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(249,115,22,0.15) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(60px); animation: float 12s ease-in-out infinite; z-index: 0;
+        }
+        .orb-2 {
+            position: absolute; bottom: -20%; right: -10%; width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(30,58,138,0.1) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(80px); animation: float 15s ease-in-out infinite reverse; z-index: 0;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        /* Glassmorphism Slide Content */
+        .slide-content {
+            width: 1280px;
+            height: 720px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 1.5rem;
+            box-shadow: 0 30px 60px -12px rgba(30, 58, 138, 0.15), 0 0 40px rgba(255,255,255,0.5) inset;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 36px 56px;
+        }
+
+        .title-slide-content {
+            background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4);
+            color: white;
+            padding: 60px;
+        }
+
+        .logo-container {
+            position: absolute;
+            top: 28px;
+            right: 40px;
+            z-index: 50;
+        }
+        .logo-img { height: 38px; width: auto; transition: all 0.3s ease; }
+        .logo-invert { filter: brightness(0) invert(1) drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+    </style>
+</head>
+<body>
+    <div class="orb-1"></div>
+    <div class="orb-2"></div>
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="react">
+        const { motion, AnimatePresence } = window.Motion;
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const spanRef = React.useRef(null);
+            React.useEffect(() => {
+                if (spanRef.current) {
+                    spanRef.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+                    lucide.createIcons({ root: spanRef.current, attrs: { width: size, height: size } });
+                }
+            }, [name, size, className]);
+            return <span ref={spanRef} className="inline-flex items-center justify-center shrink-0" />;
+        };
+
+        const Logo = ({ isTitle }) => (
+            <div className="logo-container">
+                <img 
+                    src="https://logo.kiotviet.vn/KiotViet-Logo-Horizontal.svg" 
+                    alt="KiotViet Logo" 
+                    className={`logo-img ${isTitle ? 'logo-invert' : ''}`}
+                    referrerPolicy="no-referrer"
+                />
+            </div>
+        );
+
+        const Slide = ({ children, className = "", isTitle = false }) => (
+            <div className={`slide-content ${isTitle ? 'title-slide-content' : ''} ${className}`}>
+                <Logo isTitle={isTitle} />
+                {!isTitle && (
+                    <>
+                        <div className="absolute -top-12 -right-12 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
+                        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-900/5 rounded-full blur-3xl pointer-events-none" />
+                    </>
+                )}
+                <div className="relative z-10 flex flex-col h-full w-full">
+                    {children}
+                </div>
+            </div>
+        );
+
+        const SlideTitle = ({ children }) => (
+            <h2 className="text-[28px] font-extrabold mb-5 text-brand-blue uppercase border-l-8 border-brand-orange pl-4 tracking-tight shrink-0 pr-36 leading-tight">
+                {children}
+            </h2>
+        );
+
+        const Presentation = () => {
+            const [currentSlide, setCurrentSlide] = React.useState(0);
+            
+            const slides = [
+                // Slide 1: Slide chủ đề
+                <Slide key="1" isTitle={true}>
+                    <div className="flex flex-col justify-center items-center h-full relative z-10 text-center">
+                        <motion.h1 
+                            initial={{ opacity: 0, y: -40 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="font-black uppercase mb-10 drop-shadow-lg"
+                        >
+                            <span className="text-[54px] leading-tight block mb-3 text-white">Kỹ năng</span>
+                            <span className="text-[52px] leading-tight text-brand-orange block whitespace-nowrap">Tư vấn giải pháp &amp; Chốt Sale</span>
+                        </motion.h1>
+                        <div className="mt-6">
+                            <span className="bg-gradient-to-r from-brand-orange to-orange-500 text-white px-8 py-3.5 rounded-full font-bold text-xl flex items-center gap-3 w-fit mx-auto shadow-xl shadow-orange-500/30 whitespace-nowrap">
+                                <Icon name="graduation-cap" /> Learning &amp; Development Department
+                            </span>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 2: Slide hoạt động
+                <Slide key="2">
+                    <SlideTitle>Hoạt động mở đầu</SlideTitle>
+                    <div className="flex flex-col flex-grow justify-center w-full max-w-5xl mx-auto">
+                        <div className="bg-white/90 p-7 rounded-3xl border border-white shadow-xl">
+                            <div className="bg-orange-50/90 border-l-8 border-brand-orange p-4 rounded-r-2xl mb-6 flex items-center gap-3">
+                                <Icon name="clipboard-list" className="text-brand-orange shrink-0" size={24} />
+                                <p className="text-[18.5px] text-slate-800 font-medium leading-snug">
+                                    <strong className="text-brand-blue">Yêu cầu:</strong> Suy nghĩ về các câu hỏi sau và lựa chọn 2/4 câu để chia sẻ câu trả lời với người <span className="whitespace-nowrap">bên cạnh</span>
+                                </p>
+                            </div>
+
+                            <ul className="space-y-4">
+                                {[
+                                    { num: "1", text: "Quy trình tư vấn bán hàng qua điện thoại bao gồm những bước nào?" },
+                                    { num: "2", text: "Bạn thường làm gì khi thực hiện tư vấn tính năng, giải pháp?" },
+                                    { num: "3", text: "Khi tư vấn tính năng/giải pháp, điều gì khiến bạn lo lắng bối rối nhất?" },
+                                    { num: "4", text: "Bạn mong muốn được hỗ trợ điều gì để có thể tư vấn & chốt sale tốt hơn?" }
+                                ].map((q, i) => (
+                                    <li key={i} className="bg-blue-50/80 p-4 rounded-2xl border border-blue-100 flex items-center gap-4 shadow-sm">
+                                        <div className="bg-brand-blue text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shrink-0">
+                                            {q.num}
+                                        </div>
+                                        <span className="text-[19px] text-slate-800 font-medium leading-snug">{q.text}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 3: Mục tiêu khóa học
+                <Slide key="3">
+                    <SlideTitle>Mục tiêu khóa học</SlideTitle>
+                    <div className="grid grid-cols-12 gap-10 flex-grow items-center">
+                        <div className="col-span-8 pr-2 w-full">
+                            <ul className="space-y-5">
+                                <li className="bg-white/85 p-5 rounded-2xl shadow-md border border-white flex gap-5 items-center">
+                                    <div className="bg-brand-orange text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-2xl shrink-0 shadow-md">1</div>
+                                    <span className="text-slate-800 text-[20px] font-semibold leading-snug">
+                                        Nhận diện được nhu cầu/vấn đề của khách hàng và lựa chọn tính năng <span className="whitespace-nowrap">phù hợp</span>
+                                    </span>
+                                </li>
+                                <li className="bg-white/85 p-5 rounded-2xl shadow-md border border-white flex gap-5 items-center">
+                                    <div className="bg-brand-orange text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-2xl shrink-0 shadow-md">2</div>
+                                    <span className="text-slate-800 text-[20px] font-semibold leading-snug">
+                                        Liên kết tính năng thành giải pháp và làm rõ giá trị thực tế mang lại cho khách hàng
+                                    </span>
+                                </li>
+                                <li className="bg-white/85 p-5 rounded-2xl shadow-md border border-white flex gap-5 items-center">
+                                    <div className="bg-brand-orange text-white w-12 h-12 rounded-full flex items-center justify-center font-bold text-2xl shrink-0 shadow-md">3</div>
+                                    <span className="text-slate-800 text-[20px] font-semibold leading-snug">
+                                        Phân tích bài toán chi phí &amp; lợi ích để đề xuất gói giá phù hợp và chủ động thúc đẩy khách hàng ra <span className="whitespace-nowrap">quyết định</span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div className="col-span-4 rounded-2xl overflow-hidden shadow-2xl h-[380px] border-4 border-white">
+                            <img 
+                                src="https://images.unsplash.com/photo-1552581234-26160f608093?auto=format&fit=crop&q=80&w=800" 
+                                alt="Mục tiêu khóa học" 
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 4: Phần I - Tư vấn giải pháp
+                <Slide key="4" isTitle={true}>
+                    <div className="flex flex-col justify-center items-center h-full text-center relative z-10">
+                        <span className="bg-brand-orange text-white px-8 py-2.5 rounded-full font-extrabold text-2xl uppercase tracking-widest mb-8 shadow-lg">
+                            Phần I
+                        </span>
+                        <h2 className="text-[60px] font-black uppercase text-white tracking-tight drop-shadow-xl">
+                            Tư vấn giải pháp
+                        </h2>
+                        <div className="w-32 h-2 bg-brand-orange rounded-full mt-8"></div>
+                    </div>
+                </Slide>,
+
+                // Slide 5: Nhận diện từ khóa quan trọng
+                <Slide key="5">
+                    <SlideTitle>Nhận diện từ khóa quan trọng</SlideTitle>
+                    <div className="flex-grow flex flex-col h-full overflow-hidden">
+                        <p className="text-[18px] font-semibold text-brand-blue mb-4 flex items-center gap-2 shrink-0">
+                            <Icon name="pen-tool" className="text-brand-orange" size={22} />
+                            Trong quá trình khách hàng chia sẻ cần ghi chú các từ khóa và phân loại theo 3 nhóm:
+                        </p>
+                        <div className="flex-grow rounded-2xl shadow-xl border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse h-full">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="p-3.5 w-[20%] text-[18px] font-bold border-r border-blue-700">Nhóm từ khóa</th>
+                                        <th className="p-3.5 w-[35%] text-[18px] font-bold border-r border-blue-700">Dấu hiệu nhận biết</th>
+                                        <th className="p-3.5 w-[45%] text-[18px] font-bold">Ví dụ</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[16px] text-slate-700">
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-blue-50/40 align-middle">Nhu cầu</td>
+                                        <td className="p-4 border-r border-slate-200 align-middle">Khách nói điều mình muốn phần mềm đáp ứng</td>
+                                        <td className="p-4 align-middle italic text-slate-800 space-y-2">
+                                            <p>“Chị muốn bán hàng thêm trên Shopee”</p>
+                                            <p>“Chị muốn in bill”</p>
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-4 font-bold text-brand-orange border-r border-slate-200 bg-orange-50/40 align-middle">Khó khăn gặp phải</td>
+                                        <td className="p-4 border-r border-slate-200 align-middle">
+                                            Khách mô tả điều gặp trục trặc/bất cập trong <span className="whitespace-nowrap">vận hành</span>
+                                        </td>
+                                        <td className="p-4 align-middle italic text-slate-800 space-y-2">
+                                            <p>“Cuối ngày đếm tiền bị lệch”</p>
+                                            <p>“Nhầm lẫn công nợ”</p>
+                                            <p>“Nhân viên đá bill mà không có bằng chứng”</p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-4 font-bold text-red-600 border-r border-slate-200 bg-red-50/40 align-middle">Điểm đau</td>
+                                        <td className="p-4 border-r border-slate-200 align-middle">Hậu quả khách đang chịu: Mất tiền, mất thời gian, mất uy tín</td>
+                                        <td className="p-4 align-middle italic text-slate-800 space-y-2">
+                                            <p>“Tháng rồi chị mất vốn thùng sữa vì cận date”</p>
+                                            <p>“Khách review 1* vì phục vụ chậm &amp; sai món”</p>
+                                            <p>“Hụt doanh thu mà không rõ nguyên nhân”</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 6: Xác minh trước khi tư vấn tính năng
+                <Slide key="6">
+                    <SlideTitle>Xác minh trước khi tư vấn tính năng</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center gap-5 h-full overflow-hidden">
+                        <div className="rounded-2xl shadow-lg border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="py-3 px-5 w-[32%] text-[18px] font-bold border-r border-blue-700">Nội dung xác minh</th>
+                                        <th className="py-3 px-5 w-[68%] text-[18px] font-bold">Cụ thể</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[16px] text-slate-700">
+                                    <tr className="border-b border-slate-200">
+                                        <td className="py-3 px-5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">1. Mô hình vận hành</td>
+                                        <td className="py-3 px-5">Quầy phục vụ setup cố định hay lưu động, thu ngân và khu chế biến gần hay xa, số chi nhánh.</td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="py-3 px-5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">2. Quy mô</td>
+                                        <td className="py-3 px-5">Số nhân viên, số mã hàng, số phòng, số bàn.</td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="py-3 px-5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">3. Kênh bán</td>
+                                        <td className="py-3 px-5">Tại cửa hàng, Facebook/Zalo, sàn TMĐT, app giao đồ ăn, OTA.</td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="py-3 px-5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">4. Hiện trạng</td>
+                                        <td className="py-3 px-5 space-y-1">
+                                            <p>Đang quản lý bằng sổ, Excel hay phần mềm khác.</p>
+                                            <p>Đã có thiết bị gì sẵn như máy tính, máy in, wifi…</p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="py-3 px-5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">5. Thời điểm sử dụng PM dự kiến</td>
+                                        <td className="py-3 px-5">Đang kinh doanh hay thời gian khai trương dự kiến.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="bg-orange-50 border-l-8 border-brand-orange p-4.5 p-4 rounded-r-2xl shadow-md">
+                            <p className="text-[17px] font-bold text-brand-orange mb-1 flex items-center gap-2">
+                                <Icon name="lightbulb" size={20} /> ! Tip xử lý trường hợp chưa nắm rõ tính năng:
+                            </p>
+                            <p className="text-[16px] text-slate-800 leading-relaxed">
+                                <span className="italic">“Nhu cầu này bên em đáp ứng được. Riêng phần liên kết sàn TMĐT này cần thiết lập nhiều bước, em trao đổi lại với bên kỹ thuật rồi báo anh/chị kỹ hơn sau nhé.”</span> Sau đó tiếp tục tư vấn các tính năng khác.
+                            </p>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 7: Cách lựa chọn tính năng trọng tâm
+                <Slide key="7">
+                    <SlideTitle>Cách lựa chọn tính năng trọng tâm</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center gap-6 h-full">
+                        <div>
+                            <p className="text-[19px] font-bold text-brand-blue mb-4">
+                                Bám sát nhu cầu, điểm đau của khách hàng để lựa chọn các loại tính năng:
+                            </p>
+                            <div className="grid grid-cols-3 gap-6 items-stretch">
+                                <div className="bg-white/90 p-6 rounded-2xl border-t-4 border-brand-orange shadow-md flex flex-col justify-start">
+                                    <h3 className="text-[20px] font-bold text-brand-orange mb-3 flex items-center gap-2">
+                                        <Icon name="target" size={22} /> Tính năng chính
+                                    </h3>
+                                    <p className="text-[17px] text-slate-700 leading-relaxed">
+                                        Giải quyết điểm đau lớn nhất khách vừa nói.
+                                    </p>
+                                </div>
+                                <div className="bg-white/90 p-6 rounded-2xl border-t-4 border-brand-blue shadow-md flex flex-col justify-start">
+                                    <h3 className="text-[20px] font-bold text-brand-blue mb-3 flex items-center gap-2">
+                                        <Icon name="git-branch" size={22} /> Tính năng đi cùng luồng
+                                    </h3>
+                                    <p className="text-[17px] text-slate-700 leading-relaxed">
+                                        Nằm ngay trước hoặc sau tính năng chính trong quy trình bán hàng của khách (linh hoạt không bắt buộc tùy theo tình huống).
+                                    </p>
+                                </div>
+                                <div className="bg-white/90 p-6 rounded-2xl border-t-4 border-green-600 shadow-md flex flex-col justify-start">
+                                    <h3 className="text-[20px] font-bold text-green-700 mb-3 flex items-center gap-2">
+                                        <Icon name="shield-check" size={22} /> Tính năng kiểm soát
+                                    </h3>
+                                    <p className="text-[17px] text-slate-700 leading-relaxed">
+                                        Báo cáo, đối soát, phân quyền, giúp chủ nhìn thấy kết quả mà không cần có mặt.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-blue-50/95 border border-blue-200 rounded-2xl p-6 shadow-md">
+                            <h4 className="text-[19px] font-bold text-red-600 mb-3 flex items-center gap-2">
+                                <Icon name="alert-circle" size={22} /> ! Lưu ý:
+                            </h4>
+                            <ul className="space-y-2.5 text-[16.5px] text-slate-800 leading-relaxed">
+                                <li><strong>1.</strong> Không giới thiệu tính năng khách không hỏi tới và không liên quan điểm đau. Quá nhiều tính năng làm khách rối và cuộc gọi kéo dài.</li>
+                                <li>
+                                    <strong>2.</strong> Ưu tiên trình tự giải quyết vấn đề bất cập/điểm đau hiện tại rồi đáp ứng mong muốn tương lai.<br/>
+                                    <span className="pl-5 block mt-1">VD: <span className="italic">“Ưu tiên xử lý điểm đau mất tiền mất hàng trước → tiếp theo là điểm đau mất thời gian → cuối cùng là mong muốn mở rộng kênh bán online”</span></span>
+                                </li>
+                                <li><strong>3.</strong> Không bắt buộc phải đủ 3 loại tính năng mà linh hoạt tùy theo tình huống khách hàng.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 8: Hoạt động
+                <Slide key="8">
+                    <SlideTitle>Hoạt động</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center gap-4 h-full overflow-hidden">
+                        <div className="bg-orange-50/90 border-l-8 border-brand-orange p-3.5 rounded-r-2xl flex items-center gap-3 shadow-sm shrink-0">
+                            <Icon name="headphones" className="text-brand-orange shrink-0" size={24} />
+                            <p className="text-[17.5px] text-slate-800 font-medium">
+                                <strong className="text-brand-blue">Yêu cầu:</strong> Lắng nghe đoạn audio tình huống, điền nội dung và thảo luận hoàn tất 3 cột <span className="whitespace-nowrap">trong bảng.</span>
+                            </p>
+                        </div>
+
+                        <div className="flex-grow rounded-2xl shadow-xl border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse h-full">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="p-3.5 w-[22%] text-[16px] font-bold border-r border-blue-700 align-middle">Tình huống</th>
+                                        <th className="p-3.5 w-[24%] text-[16px] font-bold border-r border-blue-700 align-middle">Từ khóa khách hàng chia sẻ</th>
+                                        <th className="p-3.5 w-[29%] text-[16px] font-bold border-r border-blue-700 align-middle">Nội dung cần xác minh thêm trước khi tư vấn tính năng</th>
+                                        <th className="p-3.5 w-[25%] text-[16px] font-bold align-middle">Tính năng lựa chọn</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[17px] text-slate-800">
+                                    <tr className="border-b border-slate-200 h-[33%]">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-middle">
+                                            Chị Trang bán shop <span className="whitespace-nowrap">mẹ và bé</span>
+                                        </td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 bg-white"></td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200 h-[33%]">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-middle">
+                                            Anh Minh chủ quán cà phê <span className="whitespace-nowrap">rang xay</span>
+                                        </td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 bg-white"></td>
+                                    </tr>
+                                    <tr className="h-[34%]">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-middle">
+                                            Chị Quyên chủ Homestay
+                                        </td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 border-r border-slate-200 bg-white"></td>
+                                        <td className="p-4 bg-white"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 9: Đáp án gợi ý
+                <Slide key="9">
+                    <SlideTitle>Đáp án gợi ý</SlideTitle>
+                    <div className="flex-grow flex flex-col h-full overflow-hidden">
+                        <div className="flex-grow rounded-2xl shadow-xl border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse h-full">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="p-2.5 w-[14%] text-[15px] font-bold border-r border-blue-700">Tình huống</th>
+                                        <th className="p-2.5 w-[21%] text-[15px] font-bold border-r border-blue-700">Từ khóa khách hàng chia sẻ</th>
+                                        <th className="p-2.5 w-[28%] text-[15px] font-bold border-r border-blue-700">Nội dung cần xác minh thêm</th>
+                                        <th className="p-2.5 w-[37%] text-[15px] font-bold">Tính năng lựa chọn</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[13.5px] leading-snug text-slate-700">
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-2.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">
+                                            Chị Trang – shop <span className="whitespace-nowrap">mẹ và bé</span>
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>Nhiều mẫu mã, size</li>
+                                                <li>Bán Facebook, Shopee</li>
+                                                <li>Bán lố số <span className="whitespace-nowrap">lượng hàng</span></li>
+                                                <li>Sữa hết date</li>
+                                                <li>Khách quen <span className="whitespace-nowrap">mua lại</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>Bao nhiêu mã hàng?</li>
+                                                <li>Bán trên những sàn nào? Có tự giao hay qua đơn vị <span className="whitespace-nowrap">vận chuyển?</span></li>
+                                                <li>Bao nhiêu <span className="whitespace-nowrap">nhân viên?</span></li>
+                                                <li>Đang quản lý <span className="whitespace-nowrap">bằng gì?</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 align-top space-y-1.5">
+                                            <p><strong>1.</strong> Quản lý hàng theo lô, hạn sử dụng, cảnh báo sắp hết hạn <span className="text-brand-orange font-semibold whitespace-nowrap">→ Tính năng chính</span></p>
+                                            <p><strong>2.</strong> Liên kết sàn, đồng bộ tồn kho đa kênh <span className="text-green-700 font-semibold whitespace-nowrap">→ Tính năng kiểm soát</span></p>
+                                            <p><strong>3.</strong> Quản lý khách hàng, tích điểm <span className="text-brand-orange font-semibold whitespace-nowrap">→ Tính năng chính</span></p>
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-2.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">
+                                            Anh Minh – cà phê <span className="whitespace-nowrap">rang xay</span>
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>Bán ly và bán hạt <span className="whitespace-nowrap">theo ký</span></li>
+                                                <li>Cao điểm order chậm, <span className="whitespace-nowrap">sai món</span></li>
+                                                <li>Nguyên liệu hao hụt</li>
+                                                <li>Lệch tiền <span className="whitespace-nowrap">cuối ngày</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>Quầy cố định hay lưu động? Quầy có đủ chỗ đặt POS <span className="whitespace-nowrap">15 inch?</span></li>
+                                                <li>Pha chế có xa thu ngân không (cần in <span className="whitespace-nowrap">báo bếp)?</span></li>
+                                                <li>Có bán trên app giao <span className="whitespace-nowrap">đồ ăn?</span></li>
+                                                <li>Có theo dõi công nợ mối <span className="whitespace-nowrap">nhập không?</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 align-top space-y-1.5">
+                                            <p><strong>1.</strong> Bán hàng trên POS, in báo pha chế <span className="text-brand-blue font-semibold whitespace-nowrap">→ Tính năng theo luồng</span></p>
+                                            <p><strong>2.</strong> Định lượng nguyên liệu theo công thức, trừ kho tự động <span className="text-brand-orange font-semibold whitespace-nowrap">→ Tính năng chính</span></p>
+                                            <p><strong>3.</strong> Đối soát ca và báo cáo doanh thu <span className="text-green-700 font-semibold whitespace-nowrap">→ Tính năng kiểm soát</span></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-2.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">
+                                            Chị Quyên – homestay
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>8 phòng</li>
+                                                <li>Booking, Airbnb, Zalo</li>
+                                                <li>Ghi sổ &amp; Excel</li>
+                                                <li>Trùng phòng</li>
+                                                <li>Quên tính dịch vụ đi kèm, sai sót khi không có mặt <span className="whitespace-nowrap">trực tiếp</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 border-r border-slate-200 align-top">
+                                            <ul className="list-disc pl-4 space-y-0.5">
+                                                <li>Cần đồng bộ phòng trống với OTA hay chỉ ghi nhận <span className="whitespace-nowrap">đặt phòng?</span></li>
+                                                <li>Đang dùng những <span className="whitespace-nowrap">OTA nào?</span></li>
+                                                <li>Ai làm lễ tân?</li>
+                                                <li>Có wifi, máy tính <span className="whitespace-nowrap">tại quầy?</span></li>
+                                            </ul>
+                                        </td>
+                                        <td className="p-2.5 align-top space-y-1.5">
+                                            <p><strong>1.</strong> Sơ đồ phòng, lịch đặt phòng <span className="text-brand-blue font-semibold whitespace-nowrap">→ Tính năng theo luồng</span></p>
+                                            <p><strong>2.</strong> Liên kết OTA đồng bộ phòng trống <span className="text-brand-orange font-semibold whitespace-nowrap">→ Tính năng chính</span></p>
+                                            <p><strong>3.</strong> Dịch vụ, phụ thu vào hóa đơn + báo cáo trên điện thoại <span className="text-green-700 font-semibold whitespace-nowrap">→ Tính năng kiểm soát</span></p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 10: Tư vấn giải pháp
+                <Slide key="10">
+                    <SlideTitle>Tư vấn giải pháp</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-between h-full">
+                        <div className="bg-gradient-to-r from-brand-blue to-blue-800 text-white p-4 rounded-2xl shadow-lg text-center">
+                            <p className="text-[19.5px] font-bold tracking-wide">
+                                Tư vấn giải pháp = <span className="text-brand-orange">Mô tả tính năng kèm lợi ích trực tiếp</span> + <span className="text-sky-200">Gắn vào luồng vận hành <span className="whitespace-nowrap">của khách</span></span>
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-6 my-3 flex-grow items-stretch">
+                            <div className="col-span-5 bg-white/90 p-5 rounded-2xl border border-white shadow-lg flex flex-col justify-start">
+                                <h3 className="text-[19px] font-bold text-brand-orange mb-4 border-b-2 border-orange-100 pb-2.5 min-h-[58px] flex items-center leading-snug">
+                                    Bước 1 – Mô tả mỗi tính năng <span className="whitespace-nowrap">&nbsp;bằng 2 câu</span>
+                                </h3>
+                                <ul className="space-y-4 text-[16.5px] text-slate-700">
+                                    <li className="bg-orange-50/70 p-4 rounded-xl border border-orange-100 leading-relaxed">
+                                        <strong className="text-brand-blue block mb-1">• Phần mềm làm gì:</strong>
+                                        Anh/chị thực hiện [X], phần mềm tự [Y] và Ví dụ minh họa <span className="whitespace-nowrap">thực tế</span>
+                                    </li>
+                                    <li className="bg-blue-50/70 p-4 rounded-xl border border-blue-100 leading-relaxed">
+                                        <strong className="text-brand-blue block mb-1">• Khách được gì:</strong>
+                                        Nhờ vậy giải quyết được [điểm đau] hoặc đáp ứng được <span className="whitespace-nowrap">[nhu cầu]</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div className="col-span-7 bg-white/90 p-5 rounded-2xl border border-white shadow-lg flex flex-col justify-start">
+                                <h3 className="text-[19px] font-bold text-brand-blue mb-4 border-b-2 border-blue-100 pb-2.5 min-h-[58px] flex items-center leading-snug">
+                                    Bước 2 – Ghép các tính năng thành một ngày bán hàng của khách
+                                </h3>
+                                <p className="text-[16.5px] text-slate-700 mb-3 font-medium leading-snug">
+                                    Kể lại một ngày bán hàng theo đúng thứ tự công đoạn, đặt mỗi tính năng vào đúng chỗ và liên kết lại bằng các <span className="whitespace-nowrap">từ nối:</span>
+                                </p>
+                                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 text-[16px] text-slate-800 mb-3">
+                                    <p>• <strong className="text-brand-blue">Bán lẻ:</strong> nhập hàng → bán shop và online → chăm sóc khách <span className="whitespace-nowrap">quay lại.</span></p>
+                                    <p>• <strong className="text-brand-orange">FnB:</strong> nhận order → pha chế → thu tiền → trừ kho → <span className="whitespace-nowrap">đối soát ca.</span></p>
+                                    <p>• <strong className="text-green-700">Hotel:</strong> đặt phòng → nhận phòng → dùng dịch vụ → trả phòng, <span className="whitespace-nowrap">thanh toán.</span></p>
+                                </div>
+                                <p className="text-[16px] text-slate-700">• Kết lại bằng lợi ích có quy ra con số hoặc giá trị <span className="whitespace-nowrap">cụ thể</span></p>
+                            </div>
+                        </div>
+
+                        <div className="bg-orange-100/90 border border-orange-200 p-3.5 rounded-2xl text-center shadow-sm">
+                            <p className="text-[18px] font-bold text-slate-800">
+                                Xác nhận: <span className="italic text-brand-blue">“Anh/chị thấy cách vận hành như vậy đã giải quyết được [điểm đau] <span className="whitespace-nowrap">chưa ạ?”</span></span>
+                            </p>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 11: Ví dụ minh họa (Tình huống anh Minh)
+                <Slide key="11">
+                    <SlideTitle>Ví dụ minh họa: Tình huống anh Minh</SlideTitle>
+                    <div className="grid grid-cols-12 gap-6 flex-grow items-center">
+                        <div className="col-span-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-xl relative">
+                            <Icon name="quote" className="absolute top-3 left-4 text-brand-orange/20 w-10 h-10 rotate-180" />
+                            <div className="text-[15.5px] italic leading-relaxed text-slate-800 space-y-2.5 pl-6 pr-2 relative z-10">
+                                <p>
+                                    “Sáng đông khách, thu ngân bấm món trên màn hình máy POS là phiếu in ngay ra quầy bar, nên đảm bảo pha đúng món. Phần mềm KiotViet có tính năng kiểm soát tiêu hao nguyên vật liệu. Khi anh Minh khai báo công thức mỗi món, phần mềm sẽ tự trừ các nguyên liệu thành phần.
+                                </p>
+                                <p>
+                                    Ví dụ anh khai ban đầu công thức 1 ly cafe gồm 25g bột cafe và 20ml sữa đặc, trong 1 buổi sáng, giả sử quán bán 120 ly cà phê, anh mở điện thoại sẽ thấy kho còn bao nhiêu ký cà phê, bao nhiêu lon sữa. Cuối tuần nhân viên đếm thực tế, nếu phần mềm báo còn 5 lon mà kệ chỉ còn 2 lon, anh sẽ thấy ngay chênh lệch và biết nguyên liệu hao hụt ở đâu để xử lý ngay.
+                                </p>
+                                <p>
+                                    Cuối ca phần mềm KiotViet tổng hợp sẵn tiền mặt, chuyển khoản, lệch đồng nào biết ngay.
+                                </p>
+                                <p>
+                                    Nhờ vậy mỗi tối anh đỡ 30 phút đếm tiền và hạn chế lệch mất tiền ngày 300, 400 mà không biết vì sao.
+                                </p>
+                                <p className="font-semibold text-brand-blue">
+                                    Anh thấy giải pháp như vậy đã giải quyết được chuyện sai món, hao nguyên liệu và lệch tiền chưa ạ?”
+                                </p>
+                            </div>
+                            <Icon name="quote" className="absolute bottom-3 right-4 text-brand-orange/20 w-10 h-10" />
+                        </div>
+
+                        <div className="col-span-4 bg-blue-50/95 p-6 rounded-3xl border border-blue-200 shadow-lg flex flex-col justify-center h-full max-h-[470px]">
+                            <h4 className="text-[20px] font-bold text-red-600 mb-4 pb-2 border-b-2 border-blue-200 flex items-center gap-2">
+                                <Icon name="alert-triangle" size={24} /> ! Lưu ý:
+                            </h4>
+                            <ul className="space-y-4 text-[16.5px] text-slate-800 leading-snug">
+                                <li className="flex gap-2.5 items-start">
+                                    <Icon name="check" className="text-brand-orange mt-1 shrink-0" size={18} />
+                                    <span>Dùng đúng từ khách đã nói (bán lố, lệch tiền), không dùng thuật ngữ.</span>
+                                </li>
+                                <li className="flex gap-2.5 items-start">
+                                    <Icon name="check" className="text-brand-orange mt-1 shrink-0" size={18} />
+                                    <span>Ví dụ bằng món, sản phẩm, phòng thật của khách.</span>
+                                </li>
+                                <li className="flex gap-2.5 items-start">
+                                    <Icon name="check" className="text-brand-orange mt-1 shrink-0" size={18} />
+                                    <span>Lợi ích quy ra tiền hoặc thời gian.</span>
+                                </li>
+                                <li className="flex gap-2.5 items-start">
+                                    <Icon name="check" className="text-brand-orange mt-1 shrink-0" size={18} />
+                                    <span>Khách đồng thuận → chuyển sang báo giá, chưa đồng thuận → hỏi thêm nhu cầu.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 12: Phần II - Tư vấn gói giá và chốt sale
+                <Slide key="12" isTitle={true}>
+                    <div className="flex flex-col justify-center items-center h-full text-center relative z-10">
+                        <span className="bg-brand-orange text-white px-8 py-2.5 rounded-full font-extrabold text-2xl uppercase tracking-widest mb-8 shadow-lg">
+                            Phần II
+                        </span>
+                        <h2 className="text-[54px] font-black uppercase text-white tracking-tight drop-shadow-xl">
+                            Tư vấn gói giá &amp; Chốt Sale
+                        </h2>
+                        <div className="w-32 h-2 bg-brand-orange rounded-full mt-8"></div>
+                    </div>
+                </Slide>,
+
+                // Slide 13: Điều kiện bắt buộc trước khi tư vấn giá
+                <Slide key="13">
+                    <SlideTitle>Điều kiện bắt buộc trước khi tư vấn giá</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center max-w-5xl mx-auto w-full gap-8">
+                        <div className="bg-brand-blue text-white p-8 rounded-3xl shadow-xl flex items-center gap-6">
+                            <div className="bg-white/15 p-4 rounded-2xl shrink-0">
+                                <Icon name="shield-alert" size={44} className="text-brand-orange" />
+                            </div>
+                            <p className="text-[26px] font-bold leading-snug">
+                                Đảm bảo khách hàng đã đồng tình với giải pháp <span className="whitespace-nowrap">tư vấn</span>
+                            </p>
+                        </div>
+
+                        <div className="bg-white/90 p-8 rounded-3xl border border-white shadow-xl">
+                            <h3 className="text-[22px] font-bold text-brand-orange mb-5 flex items-center gap-3">
+                                <Icon name="eye" size={26} /> Dấu hiệu nhận biết:
+                            </h3>
+                            <div className="grid grid-cols-2 gap-5">
+                                {[
+                                    <>Khách nói <span className="italic font-semibold text-brand-blue whitespace-nowrap">“vậy hay đó”,</span> <span className="italic font-semibold text-brand-blue whitespace-nowrap">“ừ, cũng hợp lý”...</span></>,
+                                    <>Khách chủ động <span className="whitespace-nowrap">tự hỏi giá</span></>,
+                                    <>Khách hỏi thời gian bao lâu <span className="whitespace-nowrap">cài xong</span></>,
+                                    <>Hỏi có ai hướng dẫn <span className="whitespace-nowrap">nhân viên dùng</span></>
+                                ].map((item, i) => (
+                                    <div key={i} className="bg-blue-50/70 p-5 rounded-2xl border border-blue-100 flex items-center gap-4">
+                                        <Icon name="check-circle-2" className="text-green-600 shrink-0" size={26} />
+                                        <span className="text-[18.5px] text-slate-800 font-medium leading-snug">{item}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 14: Trình tự tư vấn giá gợi ý
+                <Slide key="14">
+                    <SlideTitle>Trình tự tư vấn giá gợi ý</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center max-w-5xl mx-auto w-full space-y-5">
+                        {[
+                            {
+                                step: "Bước 1",
+                                title: "Nhắc lại giải pháp trong 1 câu",
+                                quote: "“Với giải pháp mình cần là…”"
+                            },
+                            {
+                                step: "Bước 2",
+                                title: "Báo gói và giá, tối đa 2 lựa chọn",
+                                quote: null
+                            },
+                            {
+                                step: "Bước 3",
+                                title: "Phân tích chi phí so với lợi ích và định hướng lựa chọn",
+                                quote: "“Với quán mình hiện tại, em nghĩ anh nên chọn…”"
+                            },
+                            {
+                                step: "Bước 4",
+                                title: "Chốt thử",
+                                quote: "“Anh/chị thấy phương án nào hợp với mình hơn ạ?”"
+                            }
+                        ].map((item, i) => (
+                            <div key={i} className="bg-white/90 p-5 rounded-2xl border border-white shadow-lg flex items-center gap-6">
+                                <div className="bg-brand-orange text-white font-extrabold text-[18px] px-5 py-3 rounded-xl shrink-0 shadow-md w-28 text-center">
+                                    {item.step}
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-[20px] font-bold text-brand-blue leading-snug">{item.title}</span>
+                                    {item.quote && (
+                                        <span className="text-[17px] italic text-slate-700 mt-1 font-medium">
+                                            {item.quote}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </Slide>,
+
+                // Slide 15: Bước 2: Báo gói & giá cả
+                <Slide key="15">
+                    <SlideTitle>Bước 2: Báo gói &amp; giá cả</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center gap-4 h-full overflow-hidden">
+                        <div>
+                            <p className="text-[17.5px] font-bold text-brand-blue mb-2.5">
+                                Căn cứ lựa chọn gói dịch vụ và thời hạn phù hợp nhất:
+                            </p>
+                            <div className="rounded-2xl shadow-lg border border-slate-200 bg-white overflow-hidden">
+                                <table className="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr className="bg-brand-blue text-white">
+                                            <th className="py-2.5 px-4 w-[20%] text-[16px] font-bold border-r border-blue-700">Căn cứ</th>
+                                            <th className="py-2.5 px-4 w-[40%] text-[16px] font-bold border-r border-blue-700">Câu hỏi cần có câu trả lời</th>
+                                            <th className="py-2.5 px-4 w-[40%] text-[16px] font-bold">Ảnh hưởng tới lựa chọn</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="text-[14.5px] leading-snug text-slate-700">
+                                        <tr className="border-b border-slate-200">
+                                            <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Tính năng trong giải pháp</td>
+                                            <td className="p-3 border-r border-slate-200 align-top">3 tính năng đã tư vấn nằm ở gói nào?</td>
+                                            <td className="p-3 align-top">Gói thấp nhất có đủ cả 3 tính năng. Tính năng nâng cao (liên kết sàn, OTA, app giao đồ ăn) thường cần gói cao hơn.</td>
+                                        </tr>
+                                        <tr className="border-b border-slate-200">
+                                            <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Quy mô</td>
+                                            <td className="p-3 border-r border-slate-200 align-top">Bao nhiêu chi nhánh, tài khoản nhân viên, phòng, bàn?</td>
+                                            <td className="p-3 align-top">Giới hạn của từng gói.</td>
+                                        </tr>
+                                        <tr className="border-b border-slate-200">
+                                            <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Phần cứng</td>
+                                            <td className="p-3 border-r border-slate-200 align-top space-y-0.5">
+                                                <p>Đã có máy tính, máy in, wifi chưa?</p>
+                                                <p>Quầy cố định hay lưu động?</p>
+                                                <p>Vị trí thu ngân xa bếp/bar không?</p>
+                                                <p>Wifi cách máy in trên hay dưới 15m?</p>
+                                                <p>Cần in bill hay cả in báo bếp?</p>
+                                            </td>
+                                            <td className="p-3 align-top space-y-1">
+                                                <p>Có phần cứng sẵn → gói phần mềm.</p>
+                                                <p>Chưa có → combo phần mềm + máy.</p>
+                                                <p>Quầy cố định → POS 15 inch.</p>
+                                                <p>Xe bán, quầy lưu động → POS cầm tay hoặc điện thoại.</p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td className="p-3 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Thời điểm</td>
+                                            <td className="p-3 border-r border-slate-200 align-top">Đang kinh doanh hay sắp khai trương?</td>
+                                            <td className="p-3 align-top">
+                                                Sắp khai trương → ưu tiên combo, hẹn ngày giao máy và <span className="whitespace-nowrap">cài đặt.</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div className="bg-orange-50 border-l-8 border-brand-orange p-3.5 rounded-r-2xl shadow-md">
+                            <p className="text-[15px] text-slate-800 leading-relaxed">
+                                <strong className="text-brand-orange">! Giải thích thời hạn đăng ký tối thiểu 1 năm:</strong> phần mềm lưu toàn bộ số liệu bán hàng, tồn kho, công nợ của mình và dữ liệu cần liên tục để so sánh theo tháng, theo mùa, không như cước internet đóng từng tháng.
+                            </p>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 16: Cách lựa chọn gói giá theo trường hợp
+                <Slide key="16">
+                    <SlideTitle>Cách lựa chọn gói giá theo trường hợp</SlideTitle>
+                    <div className="flex-grow flex flex-col h-full overflow-hidden">
+                        <div className="flex-grow rounded-2xl shadow-xl border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse h-full">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="p-4 w-[18%] text-[18px] font-bold border-r border-blue-700">Tiêu chí</th>
+                                        <th className="p-4 w-[41%] text-[18px] font-bold border-r border-blue-700">Một gói với 2 thời hạn</th>
+                                        <th className="p-4 w-[41%] text-[18px] font-bold">2 gói khác nhau</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[17px] text-slate-700">
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50">Trường hợp</td>
+                                        <td className="p-4 border-r border-slate-200">Khách đã chắc chắn nhu cầu, cần combo phần cứng</td>
+                                        <td className="p-4">Khách còn phân vân có cần tính năng nâng cao</td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50">Trình tự báo giá</td>
+                                        <td className="p-4 border-r border-slate-200">1 gói phù hợp với 2 kỳ hạn, báo gói kỳ hạn ngắn trước dài sau, thường là 1 năm và 3 năm</td>
+                                        <td className="p-4">1 gói để so sánh nói trước và Gói đề xuất nói sau <span className="whitespace-nowrap">kèm lý do</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-4 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Ví dụ</td>
+                                        <td className="p-4 border-r border-slate-200 italic bg-orange-50/30 align-top leading-relaxed">
+                                            “Combo Duo 1 năm 11,3 triệu và 3 năm 15,9 triệu<br/>
+                                            → ưu tiên chốt 1 năm, nhấn mạnh năm sau chỉ gia hạn phần mềm vì máy đã là của khách”
+                                        </td>
+                                        <td className="p-4 italic bg-blue-50/30 align-top leading-relaxed">
+                                            “Gói Hỗ trợ + gói Chuyên nghiệp có thêm liên kết sàn và tặng phần cứng<br/>
+                                            → chốt gói Hỗ trợ nếu khách chưa bán sàn và muốn thao tác trên điện thoại<br/>
+                                            → chốt gói Chuyên nghiệp nếu khách có ngân sách tốt và muốn cửa hàng hiện đại”
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 17: Bước 3: Phân tích chi phí so với lợi ích & định hướng lựa chọn (xóa dấu : ở mục 1, 2, 3, 4)
+                <Slide key="17">
+                    <SlideTitle>Bước 3: Phân tích chi phí so với lợi ích &amp; định hướng lựa chọn</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center h-full">
+                        <p className="text-[19px] font-bold text-brand-blue mb-3.5">
+                            Cách thức phân tích giá trị chi phí đầu tư so với lợi ích:
+                        </p>
+                        <div className="space-y-3">
+                            {[
+                                {
+                                    label: "Chia nhỏ theo ngày hoặc tháng",
+                                    example: "“3.960.000 đồng/năm ≈ 11.000 đồng/ngày, chưa bằng một ly cà phê đang bán”",
+                                    note: "(chưa bằng giá một hàng hóa khách đang bán)"
+                                },
+                                {
+                                    label: "So sánh với khoản thất thoát đang gặp hoặc rủi ro có thể gặp phải",
+                                    example: "“mỗi tháng bỏ 2 hộp sữa hết date, mất vốn đến tiền triệu tính ra một năm mất mát còn gấp 5 lần chi phí đầu tư phần mềm.”",
+                                    note: null
+                                },
+                                {
+                                    label: "Cộng giá lẻ từng phần so với combo",
+                                    example: "“phần mềm 3,96 triệu + POS 9 triệu + máy in 1,4 triệu ≈ 14,4 triệu, mua combo chỉ 11,3 triệu, tiết kiệm khoảng 3 triệu.”",
+                                    note: null
+                                },
+                                {
+                                    label: "So với phương án thay thế",
+                                    example: "“một máy tính để bàn ít nhất 8 triệu trong khi máy POS giá tương đương nhưng gọn, giao diện chuyên nghiệp, khách tới quán thấy ngay.”",
+                                    note: null
+                                },
+                                {
+                                    label: "Chỉ ra giá trị sử dụng dài hạn:",
+                                    example: "“từ năm thứ hai chỉ cần gia hạn phần mềm vì máy móc đã là của mình không cần mua gì thêm.”",
+                                    note: null
+                                }
+                            ].map((item, i) => (
+                                <div key={i} className="bg-white/90 p-3.5 rounded-2xl border border-white shadow-md flex items-start gap-4">
+                                    <div className="bg-brand-orange text-white w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg shrink-0 mt-0.5">
+                                        {i + 1}
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <strong className="text-[18.5px] font-bold text-brand-blue leading-snug">
+                                            {item.label}
+                                        </strong>
+                                        <p className="text-[15px] text-slate-700 leading-snug mt-1">
+                                            <span className="italic">{item.example}</span>{" "}
+                                            {item.note && <span className="text-slate-500">{item.note}</span>}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 18: Ví dụ minh họa (Anh Minh - Quán cà phê rang xay)
+                <Slide key="18">
+                    <SlideTitle>Ví dụ minh họa: Anh Minh – Quán cà phê rang xay</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center max-w-5xl mx-auto w-full">
+                        <div className="bg-white p-9 rounded-3xl border border-slate-200 shadow-2xl relative">
+                            <Icon name="quote" className="absolute top-4 left-5 text-brand-orange/20 w-14 h-14 rotate-180" />
+                            <div className="text-[19px] italic leading-relaxed text-slate-800 space-y-4 px-8 relative z-10">
+                                <p>
+                                    “Dạ với giải pháp việc anh cần là order nhanh giờ cao điểm, kiểm soát nguyên liệu và đối soát tiền cuối ca, em đề xuất anh combo Duo gồm phần mềm, 1 máy POS và 1 máy in.
+                                </p>
+                                <p>
+                                    Bên em có 2 thời hạn: 1 năm 11,3 triệu, hoặc 3 năm 15,9 triệu. Nếu mua lẻ, phần mềm, POS và máy in cộng lại khoảng 14,4 triệu, mua luôn combo anh tiết kiệm được gần 3 triệu.
+                                </p>
+                                <p>
+                                    Theo em thì tạm thời anh cứ đăng ký gói 1 năm, vì năm sau máy đã là của anh, anh chỉ gia hạn phần mềm thôi thì chi phí nó thấp và giãn ra cho mình đỡ hơn.
+                                </p>
+                                <p>
+                                    Tính ra mỗi ngày chưa tới một ly cà phê mà anh không còn phải đoán nguyên liệu hao ở đâu, bảo vệ được cả kho hàng hóa không bị hao hụt mất vốn.
+                                </p>
+                                <p className="font-bold text-brand-blue">
+                                    Anh thấy gói 1 năm có hợp với quán mình chưa ạ?”
+                                </p>
+                            </div>
+                            <Icon name="quote" className="absolute bottom-4 right-5 text-brand-orange/20 w-14 h-14" />
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 19: 5 nguyên tắc đưa ưu đãi
+                <Slide key="19">
+                    <SlideTitle>5 nguyên tắc đưa ưu đãi</SlideTitle>
+                    <div className="grid grid-cols-12 gap-6 flex-grow items-center">
+                        <div className="col-span-8 space-y-2.5">
+                            {[
+                                { title: "Đúng thời điểm", desc: "Sau khi khách đã chọn gói và đang lưỡng lự, không đưa ngay lúc báo giá." },
+                                { title: "Có lý do hợp lý", desc: "Chương trình tháng, ưu đãi khai trương, số suất công ty cấp cho từng nhân viên." },
+                                { title: "Điều kiện rõ ràng", desc: "Áp dụng cho gói nào, đăng ký trước thời điểm nào, còn bao nhiêu suất." },
+                                { title: "Quy ra giá trị", desc: "Ưu đãi phần cứng tương đương bao nhiêu tiền, tiết kiệm bao nhiêu % tổng chi phí đầu tư, tặng thêm 2 tháng có thêm lợi ích gì." },
+                                { title: "Đưa ưu đãi từ từ", desc: "Tùy theo khả năng ra quyết định ngay của khách, không đưa hết một lượt. Có thể để dành những ưu đãi lớn nhất cho cuộc gọi tiếp theo nếu khách cần cân nhắc thêm." }
+                            ].map((item, i) => (
+                                <div key={i} className="bg-white/90 p-3 rounded-2xl border border-white shadow-md flex items-start gap-4">
+                                    <div className="bg-brand-blue text-white w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg shrink-0 mt-0.5">
+                                        {i + 1}
+                                    </div>
+                                    <div className="flex flex-col">
+                                        <strong className="text-[16.5px] font-bold text-brand-orange leading-snug">{item.title}</strong>
+                                        <p className="text-[14.5px] text-slate-700 leading-snug mt-0.5">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="col-span-4 bg-gradient-to-br from-orange-50 to-orange-100/70 p-6 rounded-3xl border border-orange-200 shadow-xl flex flex-col justify-center h-full max-h-[480px]">
+                            <div className="bg-brand-orange text-white w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-md">
+                                <Icon name="gift" size={30} />
+                            </div>
+                            <h3 className="text-[22px] font-bold text-brand-orange mb-3">Lưu ý!</h3>
+                            <div className="text-[15.5px] text-slate-800 leading-relaxed space-y-2.5">
+                                <p className="font-semibold">Ưu đãi không chỉ là giảm giá.</p>
+                                <p>Giá trị hỗ trợ thêm khác từ sale cũng là một cách gia tăng giá trị khách hàng nhận được.</p>
+                                <p className="text-[14.5px] text-slate-700 italic">
+                                    (VD: làm sẵn menu, dựng sơ đồ phòng/bàn, liên kết OTA hoặc app giao đồ ăn giúp khách, quay video test kết nối máy trước khi giao để khách yên tâm)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 20: 2 kỹ thuật chốt sale nhanh
+                <Slide key="20">
+                    <SlideTitle>2 kỹ thuật chốt sale nhanh</SlideTitle>
+                    <div className="flex-grow flex flex-col h-full overflow-hidden">
+                        <div className="flex-grow rounded-2xl shadow-xl border border-slate-200 bg-white overflow-hidden">
+                            <table className="w-full text-left border-collapse h-full">
+                                <thead>
+                                    <tr className="bg-brand-blue text-white">
+                                        <th className="p-3.5 w-[17%] text-[17px] font-bold border-r border-blue-700">Kỹ thuật</th>
+                                        <th className="p-3.5 w-[45%] text-[17px] font-bold border-r border-blue-700">Chốt bằng thời hạn ưu đãi</th>
+                                        <th className="p-3.5 w-[38%] text-[17px] font-bold">Chốt giả định bước tiếp theo</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-[15.5px] leading-snug text-slate-700">
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-3.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50">Cách thực hiện</td>
+                                        <td className="p-3.5 border-r border-slate-200">
+                                            Đưa ưu đãi có giới hạn số suất hoặc thời gian, đề nghị <span className="whitespace-nowrap">đăng ký ngay.</span>
+                                        </td>
+                                        <td className="p-3.5">
+                                            Hỏi về bước triển khai tiếp theo như khách đã đồng ý mua, đưa ra 2 lựa chọn đều dẫn đến việc <span className="whitespace-nowrap">chốt mua.</span>
+                                        </td>
+                                    </tr>
+                                    <tr className="border-b border-slate-200">
+                                        <td className="p-3.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50">Bối cảnh sử dụng</td>
+                                        <td className="p-3.5 border-r border-slate-200">
+                                            Khách đồng ý gói nhưng nói <span className="italic whitespace-nowrap">“để xem xét thêm”</span>
+                                        </td>
+                                        <td className="p-3.5">
+                                            Khách đã đồng tình với giải pháp và gói, chỉ còn <span className="whitespace-nowrap">chần chừ</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-3.5 font-bold text-brand-blue border-r border-slate-200 bg-slate-50 align-top">Ví dụ</td>
+                                        <td className="p-3.5 border-r border-slate-200 italic bg-orange-50/30 align-top space-y-2.5 text-[14.5px]">
+                                            <p>
+                                                “Anh ơi, KiotViet đang có chương trình ưu đãi giảm giá 500k dành cho khách hàng kích hoạt trước ngày xx. Tính ra là tiết kiệm được 20% luôn đó anh, em hoàn tất đăng ký luôn cho kịp <span className="whitespace-nowrap">anh nhé”</span>
+                                            </p>
+                                            <p className="not-italic font-bold text-brand-orange">Hoặc</p>
+                                            <p>
+                                                “Anh ơi, tháng trước em đạt số nên công ty có cho em 3 voucher 500k, giờ em còn 2 suất, nếu anh đăng ký được luôn hôm nay thì em xin phép tặng anh 1 voucher này nhé, tiết kiệm được một phần phí lắp đặt ban đầu của <span className="whitespace-nowrap">anh nè!”</span>
+                                            </p>
+                                        </td>
+                                        <td className="p-3.5 italic bg-blue-50/30 align-top text-[15px] leading-relaxed">
+                                            “Vậy em lên đơn combo 1 năm cho anh nha. Anh muốn em giao máy sáng thứ Bảy hay chiều Chủ nhật để kịp cài trước giờ mở <span className="whitespace-nowrap">quán ạ?”</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 21: CHECK-LIST TƯ VẤN GIẢI PHÁP & CHỐT SALE
+                <Slide key="21">
+                    <SlideTitle>Check-list tư vấn giải pháp &amp; chốt sale</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center max-w-4xl mx-auto w-full">
+                        <div className="bg-white/90 p-7 rounded-3xl border border-white shadow-xl space-y-3">
+                            {[
+                                "Nhận diện đúng nhu cầu của khách hàng",
+                                "Lựa chọn tính năng phù hợp",
+                                "Mô tả tính năng ngắn gọn dễ hiểu",
+                                "Gắn được giải pháp vào luồng vận hành của khách hàng",
+                                "Trình bày gói giá phù hợp quy mô nhu cầu của khách hàng",
+                                "Phân tích giá trị Chi phí đầu tư & Lợi ích nhận được",
+                                "Đưa ưu đãi có giá trị & chốt sale dứt khoát"
+                            ].map((item, i) => (
+                                <div key={i} className="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-100 flex items-center gap-4 shadow-sm">
+                                    <div className="bg-green-600 text-white w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow">
+                                        <Icon name="check" size={20} />
+                                    </div>
+                                    <span className="text-[19px] font-bold text-slate-800">{item}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 22: Tổng kết
+                <Slide key="22">
+                    <SlideTitle>Tổng kết</SlideTitle>
+                    <div className="flex-grow flex flex-col justify-center max-w-5xl mx-auto w-full gap-8">
+                        <div className="bg-white/90 p-8 rounded-3xl border-l-8 border-brand-blue shadow-xl flex items-center gap-6">
+                            <div className="bg-blue-100 text-brand-blue w-16 h-16 rounded-full flex items-center justify-center font-black text-3xl shrink-0">1</div>
+                            <p className="text-[24px] font-bold text-brand-blue leading-snug">
+                                Điều gì trong khóa học có thể giúp bạn tư vấn giải pháp và chốt sale hiệu quả hơn?
+                            </p>
+                        </div>
+
+                        <div className="bg-white/90 p-8 rounded-3xl border-l-8 border-brand-orange shadow-xl flex items-center gap-6">
+                            <div className="bg-orange-100 text-brand-orange w-16 h-16 rounded-full flex items-center justify-center font-black text-3xl shrink-0">2</div>
+                            <p className="text-[24px] font-bold text-slate-800 leading-snug">
+                                Một hành động bạn sẽ thực hiện ngay trong cuộc gọi khách hàng tiếp theo <span className="whitespace-nowrap">là gì?</span>
+                            </p>
+                        </div>
+                    </div>
+                </Slide>,
+
+                // Slide 23: Slide kết thúc
+                <Slide key="23" isTitle={true}>
+                    <img 
+                        src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200" 
+                        alt="Teamwork" 
+                        className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40"
+                    />
+                    <div className="relative z-10 text-center max-w-5xl p-8 mx-auto h-full flex flex-col justify-center items-center">
+                        <div className="bg-white/10 backdrop-blur-md border border-white/20 p-12 rounded-3xl shadow-2xl w-full transform transition hover:scale-105">
+                            <motion.h2 
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                className="text-[52px] font-black text-white leading-tight drop-shadow-2xl"
+                            >
+                                Chúc các bạn<br/>
+                                <span className="text-brand-orange">tư vấn giải pháp &amp; chốt sale</span><br/>
+                                thành công!
+                            </motion.h2>
+                        </div>
+                    </div>
+                </Slide>
+            ];
+
+            const nextSlide = React.useCallback(() => {
+                setCurrentSlide(p => Math.min(p + 1, slides.length - 1));
+            }, [slides.length]);
+
+            const prevSlide = React.useCallback(() => {
+                setCurrentSlide(p => Math.max(p - 1, 0));
+            }, []);
+
+            React.useEffect(() => {
+                const handleKeyDown = (e) => {
+                    if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                    if (e.key === 'ArrowLeft') prevSlide();
+                };
+                window.addEventListener('keydown', handleKeyDown);
+                return () => window.removeEventListener('keydown', handleKeyDown);
+            }, [nextSlide, prevSlide]);
+
+            return (
+                <div className="relative w-screen h-screen flex items-center justify-center">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={currentSlide}
+                            initial={{ opacity: 0, x: 30, filter: 'blur(5px)' }}
+                            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                            exit={{ opacity: 0, x: -30, filter: 'blur(5px)' }}
+                            transition={{ duration: 0.4, ease: "easeOut" }}
+                            className="absolute inset-0 w-full h-full flex items-center justify-center"
+                        >
+                            {slides[currentSlide]}
+                        </motion.div>
+                    </AnimatePresence>
+
+                    <div className="fixed bottom-6 right-8 flex items-center gap-3 z-50">
+                        <button 
+                            onClick={prevSlide}
+                            disabled={currentSlide === 0}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full transition-all backdrop-blur-sm border border-white/40 shadow-sm ${currentSlide === 0 ? 'opacity-30 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white/60 text-brand-blue hover:bg-brand-orange hover:text-white hover:border-brand-orange'}`}
+                        >
+                            <Icon name="chevron-left" size={18} />
+                        </button>
+                        <div className="text-sm font-semibold text-slate-600 bg-white/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/40 shadow-sm min-w-[60px] text-center">
+                            {currentSlide + 1} / {slides.length}
+                        </div>
+                        <button 
+                            onClick={nextSlide}
+                            disabled={currentSlide === slides.length - 1}
+                            className={`w-8 h-8 flex items-center justify-center rounded-full transition-all backdrop-blur-sm border border-white/40 shadow-sm ${currentSlide === slides.length - 1 ? 'opacity-30 cursor-not-allowed bg-slate-100 text-slate-500' : 'bg-white/60 text-brand-blue hover:bg-brand-orange hover:text-white hover:border-brand-orange'}`}
+                        >
+                            <Icon name="chevron-right" size={18} />
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Presentation />);
+    </script>
+</body>
+</html>
